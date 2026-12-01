@@ -36,7 +36,7 @@
   <body>
     <main>
       <h1>房间助手浮窗交互测试</h1>
-      <p>拖动标题栏移动浮窗，点击右侧按钮收起或展开。刷新页面检查状态是否恢复。</p>
+      <p>拖动标题栏移动浮窗，点击右侧按钮收起或展开。刷新页面检查位置是否恢复、浮窗是否默认展开。</p>
     </main>
     <script>
       const STORAGE_PREFIX = "rooms-helper-panel-harness:";
@@ -50,7 +50,7 @@
 
       window.chrome = {
         runtime: {
-          getManifest: () => ({ version: "0.14.6" }),
+          getManifest: () => ({ version: "0.14.7" }),
           onMessage: { addListener(listener) { window.__roomsHelperListener = listener; } },
           sendMessage: async (message) => {
             if (message.type === "ROOMS_HELPER_GET_SESSION") {

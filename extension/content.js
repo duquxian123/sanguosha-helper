@@ -761,7 +761,8 @@
 
   async function loadPanelState() {
     const stored = await chrome.storage.local.get(PANEL_STATE_KEY);
-    applyPanelStyles(stored[PANEL_STATE_KEY] || null);
+    // 浮窗每次打开默认展开，只恢复位置。
+    applyPanelStyles({ ...(stored[PANEL_STATE_KEY] || {}), collapsed: false });
   }
 
   function setCollapsed(collapsed) {
