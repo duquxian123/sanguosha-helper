@@ -2,6 +2,9 @@ node_modules/
 .venv/
 .npm-cache/
 .debug/
+.trae/
+.trae-html-share-packages/
+.screenshots/
 logs/
 dist/
 .tmp-event-log.png

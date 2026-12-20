@@ -71,6 +71,25 @@
     );
   }
 
+  function shouldRescheduleAutoRefreshAfterRefresh(options = {}) {
+    return (
+      Boolean(options.autoRefreshEnabled) &&
+      !shouldDisableAutoRefreshAfterRefresh(options)
+    );
+  }
+
+  function shouldTryModeSwitch(rooms, targetMode) {
+    if (!Array.isArray(rooms) || typeof targetMode !== "string") return false;
+    const mode = targetMode.trim();
+    if (!mode) return false;
+    const names = rooms
+      .map((room) => room?.name)
+      .filter((name) => typeof name === "string")
+      .map((name) => name.trim())
+      .filter(Boolean);
+    return names.length > 0 && !names.some((name) => name.includes(mode));
+  }
+
   global.SanGuoShaPanelState = Object.freeze({
     DEFAULT_REFRESH_INTERVAL_SECONDS,
     MAX_REFRESH_INTERVAL_SECONDS,
@@ -80,5 +99,7 @@
     normalizeRefreshInterval,
     normalizePanelState,
     shouldDisableAutoRefreshAfterRefresh,
+    shouldRescheduleAutoRefreshAfterRefresh,
+    shouldTryModeSwitch,
   });
 })(globalThis);

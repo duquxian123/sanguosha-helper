@@ -1,7 +1,9 @@
 (function initializeLobbyData(global) {
   "use strict";
 
-  function numberOrNull(value) {
+  function finiteNumberOrNull(value) {
+    if (value === null || value === undefined) return null;
+    if (typeof value === "string" && value.trim() === "") return null;
     const number = Number(value);
     return Number.isFinite(number) ? number : null;
   }
@@ -28,8 +30,8 @@
   const MAX_PLAYERS = 8;
 
   function clampPlayerCount(value, fallback) {
-    const number = Number(value);
-    if (!Number.isFinite(number)) return fallback;
+    const number = finiteNumberOrNull(value);
+    if (number === null) return fallback;
     return Math.min(MAX_PLAYERS, Math.max(MIN_PLAYERS, Math.round(number)));
   }
 
@@ -83,10 +85,10 @@
   }
 
   function roomFromTable(table) {
-    const stats = numberOrNull(table?.TableNowStats);
-    const seconds = numberOrNull(table?.TableGameTimer);
-    const currentPlayers = numberOrNull(table?.TableNowPlayer);
-    const maxPlayers = numberOrNull(table?.TableMaxPlayer);
+    const stats = finiteNumberOrNull(table?.TableNowStats);
+    const seconds = finiteNumberOrNull(table?.TableGameTimer);
+    const currentPlayers = finiteNumberOrNull(table?.TableNowPlayer);
+    const maxPlayers = finiteNumberOrNull(table?.TableMaxPlayer);
     const hasPassword =
       typeof table?.HasPass === "boolean" ? table.HasPass : null;
     const forbidChat =
@@ -218,8 +220,8 @@
     const windowObject = adapter.windowObject;
     return {
       available: true,
-      modeId: numberOrNull(windowObject.modeId),
-      groupId: numberOrNull(windowObject.groupId),
+      modeId: finiteNumberOrNull(windowObject.modeId),
+      groupId: finiteNumberOrNull(windowObject.groupId),
       waitingOnly: Boolean(windowObject.isWaitCheckBox?.selected),
       roomCount: rooms.length,
       rooms,

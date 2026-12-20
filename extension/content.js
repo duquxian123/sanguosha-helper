@@ -72,6 +72,8 @@
     normalizePanelState,
     normalizeRefreshInterval,
     shouldDisableAutoRefreshAfterRefresh,
+    shouldRescheduleAutoRefreshAfterRefresh,
+    shouldTryModeSwitch,
   } =
     globalThis.SanGuoShaPanelState;
 
@@ -958,11 +960,9 @@
     let response = await runtimeCommand("setSettings");
     if (!response?.ok) return response?.snapshot || null;
     let snapshot = response.snapshot;
-    const names = (snapshot?.rooms || []).map((room) => room.name);
     if (
       snapshot?.available &&
-      (!names.length ||
-        !names.some((name) => name.includes(settings.targetMode)))
+      shouldTryModeSwitch(snapshot.rooms, settings.targetMode)
     ) {
       await click("mode", null);
       await delay(500);
@@ -1027,18 +1027,15 @@
       manualBusy = false;
       refs.refreshButton.disabled = false;
       refs.refreshButton.textContent = "刷新并检测";
-      if (trigger === "auto" && settings.autoRefreshEnabled) {
-        if (
-          shouldDisableAutoRefreshAfterRefresh({
-            trigger,
-            autoRefreshEnabled: settings.autoRefreshEnabled,
-            matchingRoomCount,
-          })
-        ) {
-          await disableAutoRefreshAfterMatch();
-        } else {
-          scheduleAutoRefresh(settings.refreshIntervalSeconds * 1000);
-        }
+      const scheduling = {
+        trigger,
+        autoRefreshEnabled: settings.autoRefreshEnabled,
+        matchingRoomCount,
+      };
+      if (shouldRescheduleAutoRefreshAfterRefresh(scheduling)) {
+        scheduleAutoRefresh(settings.refreshIntervalSeconds * 1000);
+      } else if (shouldDisableAutoRefreshAfterRefresh(scheduling)) {
+        await disableAutoRefreshAfterMatch();
       } else {
         updateAutoProgress();
       }

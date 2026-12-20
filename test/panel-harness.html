@@ -50,12 +50,9 @@
 
       window.chrome = {
         runtime: {
-          getManifest: () => ({ version: "0.14.7" }),
+          getManifest: () => ({ version: "0.14.8" }),
           onMessage: { addListener(listener) { window.__roomsHelperListener = listener; } },
           sendMessage: async (message) => {
-            if (message.type === "ROOMS_HELPER_GET_SESSION") {
-              return { ok: true, enabled: false, settings: null };
-            }
             if (message.type === "ROOMS_HELPER_STATUS") return { ok: true };
             return { ok: true };
           },
@@ -77,6 +74,33 @@
           onChanged: { addListener() {} },
         },
       };
+
+      const runtimeSnapshot = {
+        available: true,
+        roomCount: 0,
+        rooms: [],
+        highlights: [],
+        source: "runtime",
+      };
+
+      window.addEventListener("__san_guo_sha_lobby_command_v1__", (event) => {
+        const detail = event.detail;
+        if (!detail || typeof detail.id !== "string") return;
+        window.dispatchEvent(
+          new CustomEvent("__san_guo_sha_lobby_response_v1__", {
+            detail: { id: detail.id, ok: true, snapshot: runtimeSnapshot },
+          }),
+        );
+        if (detail.command === "refresh") {
+          setTimeout(() => {
+            window.dispatchEvent(
+              new CustomEvent("__san_guo_sha_lobby_update_v1__", {
+                detail: runtimeSnapshot,
+              }),
+            );
+          }, 0);
+        }
+      });
     </script>
     <script src="../extension/panel-state.js"></script>
     <script src="../extension/content.js"></script>

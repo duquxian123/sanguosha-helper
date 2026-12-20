@@ -1,4 +1,5 @@
-const preparedTabs = new Set();
+const activeDebuggerTabs = new Set();
+const clickQueues = new Map();
 const lastClickAt = new Map();
 const backgroundEntries = [];
 
@@ -44,7 +45,6 @@ async function ensureDebugger(tabId) {
   if (!Number.isInteger(tabId)) {
     throw new Error("没有找到当前游戏标签页");
   }
-  if (preparedTabs.has(tabId)) return;
 
   let attached = false;
   try {
@@ -61,10 +61,57 @@ async function ensureDebugger(tabId) {
     await chrome.debugger.attach({ tabId }, "1.3");
     debugLog("debugger.attached", { tabId });
   }
-  preparedTabs.add(tabId);
+  activeDebuggerTabs.add(tabId);
+}
+
+async function detachDebugger(tabId) {
+  try {
+    await chrome.debugger.detach({ tabId });
+    activeDebuggerTabs.delete(tabId);
+  } catch (error) {
+    const message = error?.message || String(error || "未知错误");
+    if (/not attached|detached|not found/i.test(message)) {
+      activeDebuggerTabs.delete(tabId);
+    }
+    debugLog("debugger.detach-failed", { tabId, error: message });
+  }
+}
+
+async function performLobbyClick(tabId, x, y) {
+  await ensureDebugger(tabId);
+  const base = {
+    type: "mousePressed",
+    x,
+    y,
+    button: "left",
+    buttons: 1,
+    clickCount: 1,
+  };
+  try {
+    await chrome.debugger.sendCommand(
+      { tabId },
+      "Input.dispatchMouseEvent",
+      base,
+    );
+    await chrome.debugger.sendCommand(
+      { tabId },
+      "Input.dispatchMouseEvent",
+      {
+        ...base,
+        type: "mouseReleased",
+        buttons: 0,
+      },
+    );
+  } finally {
+    await detachDebugger(tabId);
+  }
+  return { ok: true };
 }
 
 async function clickLobbyPoint(tabId, point, kind) {
+  if (!Number.isInteger(tabId)) {
+    throw new Error("没有找到当前游戏标签页");
+  }
   const x = Number(point?.x);
   const y = Number(point?.y);
   if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || y < 0) {
@@ -78,22 +125,16 @@ async function clickLobbyPoint(tabId, point, kind) {
   lastClickAt.set(key, now);
   debugLog("click", { tabId, kind, point });
 
-  await ensureDebugger(tabId);
-  const base = {
-    type: "mousePressed",
-    x,
-    y,
-    button: "left",
-    buttons: 1,
-    clickCount: 1,
-  };
-  await chrome.debugger.sendCommand({ tabId }, "Input.dispatchMouseEvent", base);
-  await chrome.debugger.sendCommand({ tabId }, "Input.dispatchMouseEvent", {
-    ...base,
-    type: "mouseReleased",
-    buttons: 0,
-  });
-  return { ok: true };
+  const previous = clickQueues.get(tabId) || Promise.resolve();
+  const operation = previous
+    .catch(() => undefined)
+    .then(() => performLobbyClick(tabId, x, y));
+  clickQueues.set(tabId, operation);
+  try {
+    return await operation;
+  } finally {
+    if (clickQueues.get(tabId) === operation) clickQueues.delete(tabId);
+  }
 }
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -104,7 +145,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       diagnostics: {
         version: chrome.runtime.getManifest().version,
         loggedAt: new Date().toISOString(),
-        preparedTabs: [...preparedTabs],
+        activeDebuggerTabs: [...activeDebuggerTabs],
         entries: [...backgroundEntries],
       },
     });
@@ -145,16 +186,16 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 chrome.debugger.onDetach.addListener((source) => {
   if (!Number.isInteger(source.tabId)) return;
   debugLog("debugger.detached", { tabId: source.tabId });
-  preparedTabs.delete(source.tabId);
+  activeDebuggerTabs.delete(source.tabId);
   setBadge(source.tabId, "").catch(() => undefined);
 });
 
 chrome.tabs.onRemoved.addListener((tabId) => {
-  preparedTabs.delete(tabId);
+  activeDebuggerTabs.delete(tabId);
 });
 
 chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
   if (changeInfo.status !== "loading") return;
-  preparedTabs.delete(tabId);
+  activeDebuggerTabs.delete(tabId);
   setBadge(tabId, "").catch(() => undefined);
 });

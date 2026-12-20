@@ -8,6 +8,8 @@ const {
   normalizePanelState,
   normalizeRefreshInterval,
   shouldDisableAutoRefreshAfterRefresh,
+  shouldRescheduleAutoRefreshAfterRefresh,
+  shouldTryModeSwitch,
 } = globalThis.SanGuoShaPanelState;
 
 test("normalizes saved panel state without trusting malformed values", () => {
@@ -100,4 +102,61 @@ test("disables automatic refresh only after an automatic run finds rooms", () =>
     }),
     false,
   );
+});
+
+test("reschedules after refresh whenever automatic refresh remains enabled", () => {
+  assert.equal(
+    shouldRescheduleAutoRefreshAfterRefresh({
+      trigger: "auto",
+      autoRefreshEnabled: true,
+      matchingRoomCount: 0,
+    }),
+    true,
+  );
+  assert.equal(
+    shouldRescheduleAutoRefreshAfterRefresh({
+      trigger: "manual",
+      autoRefreshEnabled: true,
+      matchingRoomCount: 2,
+    }),
+    true,
+  );
+  assert.equal(
+    shouldRescheduleAutoRefreshAfterRefresh({
+      trigger: "auto",
+      autoRefreshEnabled: true,
+      matchingRoomCount: 1,
+    }),
+    false,
+  );
+  assert.equal(
+    shouldRescheduleAutoRefreshAfterRefresh({
+      trigger: "manual",
+      autoRefreshEnabled: false,
+      matchingRoomCount: 0,
+    }),
+    false,
+  );
+});
+
+test("tries a mode switch only when non-empty rooms clearly show another mode", () => {
+  assert.equal(shouldTryModeSwitch([], "身份标准"), false);
+  assert.equal(
+    shouldTryModeSwitch([{ name: "" }, { name: "   " }], "身份标准"),
+    false,
+  );
+  assert.equal(
+    shouldTryModeSwitch([{ name: "身份标准" }], "身份标准"),
+    false,
+  );
+  assert.equal(
+    shouldTryModeSwitch([{ name: "身份标准" }, { name: "国战" }], "身份标准"),
+    false,
+  );
+  assert.equal(
+    shouldTryModeSwitch([{ name: "国战" }], "身份标准"),
+    true,
+  );
+  assert.equal(shouldTryModeSwitch(null, "身份标准"), false);
+  assert.equal(shouldTryModeSwitch([{ name: "国战" }], ""), false);
 });

@@ -36,6 +36,47 @@ test("maps public game table fields into room snapshots", () => {
   });
 });
 
+test("keeps missing numeric room fields unknown instead of converting them to zero", () => {
+  const room = roomFromTable({
+    TableID: 63646,
+    TableName: "身份标准",
+    TableGameTimer: " ",
+    TableNowPlayer: null,
+    TableMaxPlayer: undefined,
+    TableNowStats: null,
+  });
+
+  assert.deepEqual(room, {
+    tableId: "63646",
+    name: "身份标准",
+    seconds: null,
+    currentPlayers: null,
+    maxPlayers: null,
+    status: "未知",
+    full: null,
+    hasPassword: null,
+    forbidChat: null,
+    banItem: null,
+  });
+});
+
+test("preserves valid zero values in room numeric fields", () => {
+  const room = roomFromTable({
+    TableID: 63647,
+    TableName: "身份标准",
+    TableGameTimer: "0",
+    TableNowPlayer: 0,
+    TableMaxPlayer: 8,
+    TableNowStats: 0,
+  });
+
+  assert.equal(room.seconds, 0);
+  assert.equal(room.currentPlayers, 0);
+  assert.equal(room.maxPlayers, 8);
+  assert.equal(room.status, "游戏中");
+  assert.equal(room.full, false);
+});
+
 test("finds the active room window through the Laya scene graph", () => {
   const manager = {
     tableList: [
@@ -272,6 +313,13 @@ test("normalizes player range boundaries and reversed ranges", () => {
     normalizeFilters({ playerMin: 7, playerMax: 4 }).playerMax,
     4,
   );
+  assert.deepEqual(normalizeFilters({ playerMin: "", playerMax: " " }), {
+    playerMin: 1,
+    playerMax: 8,
+    password: "any",
+    chat: "any",
+    items: "any",
+  });
 
   const room = {
     tableId: "9200",
