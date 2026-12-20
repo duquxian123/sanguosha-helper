@@ -50,7 +50,7 @@
 
       window.chrome = {
         runtime: {
-          getManifest: () => ({ version: "0.14.8" }),
+          getManifest: () => ({ version: "0.14.9" }),
           onMessage: { addListener(listener) { window.__roomsHelperListener = listener; } },
           sendMessage: async (message) => {
             if (message.type === "ROOMS_HELPER_STATUS") return { ok: true };
