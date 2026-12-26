@@ -114,6 +114,30 @@ test("finds the active room window through the Laya scene graph", () => {
   assert.equal(adapter.windowObject, roomWindow);
 });
 
+test("finds the room window before the game has initialized its table list", () => {
+  const manager = {
+    EnterPageReq() {},
+  };
+  const roomWindow = {
+    roomUIS: [],
+    hallManager: manager,
+    isWaitCheckBox: { selected: false },
+    modeId: 31,
+    groupId: 1,
+  };
+  const stage = {
+    _children: [{ _children: [roomWindow] }],
+  };
+
+  const adapter = findAdapter(stage);
+  assert.equal(adapter.manager, manager);
+  assert.equal(adapter.windowObject, roomWindow);
+  assert.deepEqual(
+    buildSnapshot(adapter, { thresholdSeconds: 15 }).rooms,
+    [],
+  );
+});
+
 test("builds real-time eligibility from room fields", () => {
   const roomWindow = {
     roomUIS: [],

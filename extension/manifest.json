@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "三国杀房间监控助手",
-  "version": "0.14.9",
+  "version": "0.14.10",
   "description": "实时筛选三国杀大厅房间，并以绿色高亮符合条件的等待房间。",
   "minimum_chrome_version": "116",
   "permissions": ["activeTab", "debugger", "storage"],
@@ -16,13 +16,19 @@
   "content_scripts": [
     {
       "matches": ["https://web.sanguosha.com/*"],
-      "js": ["lobby-data.js", "lobby-runtime.js"],
+      "js": ["lobby-data.main.js", "lobby-runtime.js"],
       "run_at": "document_idle",
       "world": "MAIN"
     },
     {
       "matches": ["https://web.sanguosha.com/*"],
-      "js": ["diagnostics.js", "lobby-data.js", "panel-state.js", "content.js"],
+      "js": [
+        "diagnostics.js",
+        "lobby-data.js",
+        "panel-state.js",
+        "bridge-client.js",
+        "content.js"
+      ],
       "run_at": "document_idle"
     }
   ]

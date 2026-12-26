@@ -37,7 +37,10 @@
         rooms: Boolean(globalThis.SanGuoShaRooms),
         panelState: Boolean(globalThis.SanGuoShaPanelState),
         lobbyData: Boolean(globalThis.SanGuoShaLobbyData),
-        runtimeEventBridge: true,
+        bridgeClient: Boolean(globalThis.SanGuoShaBridgeClient),
+      },
+      bridge: globalThis.SanGuoShaBridgeClient?.getDiagnostics?.() || {
+        phase: "unavailable",
       },
       panelExists: Boolean(
         document.getElementById("san-guo-sha-rooms-helper-root"),

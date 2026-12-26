@@ -50,7 +50,7 @@
 
       window.chrome = {
         runtime: {
-          getManifest: () => ({ version: "0.14.9" }),
+          getManifest: () => ({ version: "0.14.10" }),
           onMessage: { addListener(listener) { window.__roomsHelperListener = listener; } },
           sendMessage: async (message) => {
             if (message.type === "ROOMS_HELPER_STATUS") return { ok: true };
@@ -75,6 +75,7 @@
         },
       };
 
+      const BRIDGE_PREFIX = "__SGS_ROOMS_HELPER_V2__";
       const runtimeSnapshot = {
         available: true,
         roomCount: 0,
@@ -83,26 +84,44 @@
         source: "runtime",
       };
 
-      window.addEventListener("__san_guo_sha_lobby_command_v1__", (event) => {
-        const detail = event.detail;
-        if (!detail || typeof detail.id !== "string") return;
-        window.dispatchEvent(
-          new CustomEvent("__san_guo_sha_lobby_response_v1__", {
-            detail: { id: detail.id, ok: true, snapshot: runtimeSnapshot },
-          }),
+      function postBridge(message) {
+        window.postMessage(
+          BRIDGE_PREFIX + JSON.stringify({ v: 2, ...message }),
+          "*",
         );
-        if (detail.command === "refresh") {
+      }
+
+      window.addEventListener("message", (event) => {
+        if (event.source !== window) return;
+        if (typeof event.data !== "string" || !event.data.startsWith(BRIDGE_PREFIX)) return;
+        let message;
+        try {
+          message = JSON.parse(event.data.slice(BRIDGE_PREFIX.length));
+        } catch {
+          return;
+        }
+        if (!message || message.v !== 2) return;
+        if (message.kind === "ping") {
+          postBridge({ kind: "pong", id: message.id, at: Date.now() });
+          return;
+        }
+        if (message.kind !== "command" || typeof message.id !== "string") return;
+        postBridge({
+          kind: "response",
+          id: message.id,
+          ok: true,
+          snapshot: runtimeSnapshot,
+        });
+        if (message.command === "refresh") {
           setTimeout(() => {
-            window.dispatchEvent(
-              new CustomEvent("__san_guo_sha_lobby_update_v1__", {
-                detail: runtimeSnapshot,
-              }),
-            );
+            postBridge({ kind: "update", snapshot: runtimeSnapshot });
           }, 0);
         }
       });
+      document.documentElement.setAttribute("data-sgs-rooms-helper-main", "ready");
     </script>
     <script src="../extension/panel-state.js"></script>
+    <script src="../extension/bridge-client.js"></script>
     <script src="../extension/content.js"></script>
   </body>
 </html>

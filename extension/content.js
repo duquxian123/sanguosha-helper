@@ -4,9 +4,6 @@
   const ROOT_ID = "san-guo-sha-rooms-helper-root";
   const SETTINGS_KEY = "roomsHelperSettings";
   const PANEL_STATE_KEY = "roomsHelperPanelState";
-  const RUNTIME_UPDATE_EVENT = "__san_guo_sha_lobby_update_v1__";
-  const RUNTIME_COMMAND_EVENT = "__san_guo_sha_lobby_command_v1__";
-  const RUNTIME_RESPONSE_EVENT = "__san_guo_sha_lobby_response_v1__";
   const DEFAULT_SETTINGS = Object.freeze({
     targetMode: "身份标准",
     thresholdSeconds: 15,
@@ -38,8 +35,12 @@
   diagnostics?.log("content.dependencies", {
     panelState: Boolean(globalThis.SanGuoShaPanelState),
     lobbyData: Boolean(globalThis.SanGuoShaLobbyData),
+    bridgeClient: Boolean(globalThis.SanGuoShaBridgeClient),
   });
-  if (!globalThis.SanGuoShaPanelState) {
+  if (
+    !globalThis.SanGuoShaPanelState ||
+    !globalThis.SanGuoShaBridgeClient
+  ) {
     const failure = document.createElement("div");
     failure.id = ROOT_ID;
     failure.textContent = "房间助手脚本未完整加载，请刷新游戏页面";
@@ -57,6 +58,7 @@
     document.documentElement.append(failure);
     diagnostics?.log("content.incomplete", {
       panelState: Boolean(globalThis.SanGuoShaPanelState),
+      bridgeClient: Boolean(globalThis.SanGuoShaBridgeClient),
     });
     return;
   }
@@ -618,13 +620,40 @@
   let progressTimer = null;
   let nextRefreshAt = 0;
   let pausedRemainingMs = null;
-  const runtimeCommands = new Map();
+
+  const bridge = globalThis.SanGuoShaBridgeClient.createBridgeClient({
+    window,
+    document,
+    log: (event, detail) => diagnostics?.log(event, detail),
+  });
+  const bridgeReady = bridge.handshake();
+  bridge.onUpdate((snapshot) => {
+    diagnostics?.log("runtime.update", {
+      available: Boolean(snapshot?.available),
+      rooms: snapshot?.rooms?.length || 0,
+      highlights: snapshot?.highlights?.length || 0,
+    });
+    if (!snapshot?.available) {
+      if (pendingRuntimeRefresh) {
+        pendingRuntimeRefresh.resolve(snapshot);
+      }
+      return;
+    }
+    if (pendingRuntimeRefresh) {
+      pendingRuntimeRefresh.resolve(snapshot);
+      return;
+    }
+    if (lastRuntimeSnapshot || snapshot.source === "runtime") {
+      renderRuntimeSnapshot(snapshot);
+    }
+  });
 
   function setError(message = "") {
     const hasError = Boolean(message);
     refs.errorDot.hidden = !hasError;
     refs.errorBanner.hidden = !hasError;
     refs.errorBanner.textContent = hasError ? String(message) : "";
+    refs.errorBanner.title = hasError ? String(message) : "";
   }
 
   function sendMessage(message) {
@@ -917,27 +946,7 @@
   function runtimeCommand(command, extra = {}) {
     const id = `rooms-${Date.now()}-${++runtimeCommandSequence}`;
     diagnostics?.log("runtime.command", { id, command });
-    return new Promise((resolve, reject) => {
-      const timeout = setTimeout(() => {
-        runtimeCommands.delete(id);
-        reject(new Error("大厅实时桥接没有响应"));
-      }, 2500);
-      runtimeCommands.set(id, {
-        resolve(value) {
-          clearTimeout(timeout);
-          resolve(value);
-        },
-        reject(error) {
-          clearTimeout(timeout);
-          reject(error);
-        },
-      });
-      window.dispatchEvent(
-        new CustomEvent(RUNTIME_COMMAND_EVENT, {
-          detail: { id, command, settings, ...extra },
-        }),
-      );
-    });
+    return bridge.request(command, { id, command, settings, ...extra });
   }
 
   function waitForRuntimeSnapshot(timeoutMs = 5000) {
@@ -1015,7 +1024,12 @@
       pendingRuntimeRefresh = null;
       diagnostics?.log(`${trigger}-refresh.runtime-error`, runtimeError);
       lastRuntimeSnapshot = null;
-      runtimeCommand("stopRender").catch(() => undefined);
+      if (
+        runtimeError?.reason !== "not-injected" &&
+        runtimeError?.reason !== "startup-error"
+      ) {
+        runtimeCommand("stopRender").catch(() => undefined);
+      }
       setError(
         `${runtimeError?.message || "实时读取失败"}，请点击扩展图标复制 Log`,
       );
@@ -1241,44 +1255,8 @@
     );
   });
 
-  window.addEventListener(RUNTIME_RESPONSE_EVENT, (event) => {
-    const detail = event.detail;
-    const pending = runtimeCommands.get(detail?.id);
-    if (!pending) return;
-    runtimeCommands.delete(detail.id);
-    diagnostics?.log("runtime.response", {
-      id: detail.id,
-      ok: Boolean(detail.ok),
-      error: detail.error || "",
-    });
-    if (detail.ok) pending.resolve(detail);
-    else pending.reject(new Error(detail.error || "大厅命令失败"));
-  });
-
-  window.addEventListener(RUNTIME_UPDATE_EVENT, (event) => {
-    const snapshot = event.detail;
-    diagnostics?.log("runtime.update", {
-      available: Boolean(snapshot?.available),
-      rooms: snapshot?.rooms?.length || 0,
-      highlights: snapshot?.highlights?.length || 0,
-    });
-    if (!snapshot?.available) {
-      if (pendingRuntimeRefresh) {
-        pendingRuntimeRefresh.resolve(snapshot);
-      }
-      return;
-    }
-    if (pendingRuntimeRefresh) {
-      pendingRuntimeRefresh.resolve(snapshot);
-      return;
-    }
-    if (lastRuntimeSnapshot || snapshot.source === "runtime") {
-      renderRuntimeSnapshot(snapshot);
-    }
-  });
-
   (async () => {
-    await Promise.all([loadSettings(), loadPanelState()]);
+    await Promise.all([loadSettings(), loadPanelState(), bridgeReady]);
     restartAutoRefresh();
   })().catch((error) => setError(error?.message || "初始化失败"));
 })();

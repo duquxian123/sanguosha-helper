@@ -60,7 +60,8 @@
       if (
         Array.isArray(node.roomUIS) &&
         node.hallManager &&
-        Array.isArray(node.hallManager.tableList)
+        (Array.isArray(node.hallManager.tableList) ||
+          typeof node.hallManager.EnterPageReq === "function")
       ) {
         const candidate = {
           windowObject: node,
@@ -70,7 +71,9 @@
         const score =
           (node.visible === false ? 0 : 1000) +
           node.roomUIS.filter((row) => row?.visible).length * 10 +
-          node.hallManager.tableList.length;
+          (Array.isArray(node.hallManager.tableList)
+            ? node.hallManager.tableList.length
+            : 0);
         if (score > bestScore) {
           best = candidate;
           bestScore = score;
