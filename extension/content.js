@@ -157,44 +157,76 @@
     }
     .panel {
       position: fixed;
-      right: 10px;
-      bottom: 10px;
+      right: 12px;
+      bottom: 12px;
       display: flex;
-      width: min(292px, calc(100vw - 16px));
+      width: min(296px, calc(100vw - 16px));
       max-height: calc(100vh - 20px);
       flex-direction: column;
       overflow: hidden;
-      border: 1px solid rgba(220, 184, 101, 0.56);
+      border: 1px solid rgba(203, 168, 94, 0.45);
       border-radius: 4px;
-      background: rgba(12, 18, 19, 0.96);
-      box-shadow: 0 16px 45px rgba(0, 0, 0, 0.45);
-      color: #ded5c3;
+      background: linear-gradient(180deg, #1d1814 0%, #141110 100%);
+      box-shadow:
+        0 18px 46px rgba(0, 0, 0, 0.58),
+        0 0 0 1px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(243, 221, 166, 0.08);
+      color: #ede3ce;
       pointer-events: auto;
       user-select: none;
       transition: width 150ms ease;
     }
-    .panel.collapsed { width: min(170px, calc(100vw - 16px)); }
-    .panel.dragging { box-shadow: 0 20px 58px rgba(0, 0, 0, 0.58); }
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      pointer-events: none;
+      background:
+        linear-gradient(#c9a45c, #c9a45c) left top / 9px 1px,
+        linear-gradient(#c9a45c, #c9a45c) left top / 1px 9px,
+        linear-gradient(#c9a45c, #c9a45c) right top / 9px 1px,
+        linear-gradient(#c9a45c, #c9a45c) right top / 1px 9px,
+        linear-gradient(#c9a45c, #c9a45c) left bottom / 9px 1px,
+        linear-gradient(#c9a45c, #c9a45c) left bottom / 1px 9px,
+        linear-gradient(#c9a45c, #c9a45c) right bottom / 9px 1px,
+        linear-gradient(#c9a45c, #c9a45c) right bottom / 1px 9px;
+      background-repeat: no-repeat;
+      opacity: 0.5;
+    }
+    .panel.collapsed { width: min(168px, calc(100vw - 16px)); }
+    .panel.dragging {
+      box-shadow:
+        0 22px 60px rgba(0, 0, 0, 0.7),
+        0 0 0 1px rgba(201, 164, 92, 0.35);
+    }
     .panel-head {
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      min-height: 37px;
-      padding: 7px 8px 7px 10px;
-      border-bottom: 1px solid rgba(220, 184, 101, 0.18);
-      background: linear-gradient(120deg, rgba(220, 184, 101, 0.13), transparent);
+      min-height: 42px;
+      padding: 9px 9px 9px 12px;
+      box-sizing: border-box;
+      border-bottom: 1px solid rgba(203, 168, 94, 0.22);
+      background: linear-gradient(
+        95deg,
+        rgba(201, 164, 92, 0.16) 0%,
+        rgba(201, 164, 92, 0.05) 55%,
+        rgba(178, 58, 38, 0.05) 100%
+      );
       cursor: grab;
       touch-action: none;
     }
     .panel.dragging .panel-head { cursor: grabbing; }
     .panel.collapsed .panel-head {
-      min-height: 37px;
-      padding: 5px 6px 5px 10px;
+      min-height: 38px;
+      padding: 7px 7px 7px 12px;
       border-bottom: 0;
     }
-    .panel.collapsed .body { display: none; }
+    .panel.collapsed .body,
     .panel.collapsed .panel-footer { display: none; }
+    .panel.collapsed .seal { display: none; }
     .panel-title,
     .panel-actions {
       display: flex;
@@ -203,34 +235,53 @@
       min-width: 0;
     }
     .panel-title { flex: 1; }
+    .seal {
+      display: inline-grid;
+      width: 20px;
+      height: 20px;
+      flex: 0 0 20px;
+      place-items: center;
+      border-radius: 3px;
+      background: linear-gradient(145deg, #be422b, #9e2f1d);
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 230, 200, 0.28),
+        0 1px 3px rgba(0, 0, 0, 0.45);
+      color: #fbebd2;
+      font: 700 13px/1 "KaiTi", "STKaiti", "楷体", serif;
+    }
     .title {
       overflow: hidden;
-      color: #f0d49a;
-      font-size: 14px;
-      font-weight: 700;
+      color: #f3dda6;
+      font: 700 16px/1.1 "KaiTi", "STKaiti", "楷体", serif;
+      letter-spacing: 2px;
       text-overflow: ellipsis;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
       white-space: nowrap;
     }
+    .panel.collapsed .title { font-size: 14px; letter-spacing: 1px; }
     .error-dot {
-      width: 7px;
-      height: 7px;
-      flex: 0 0 7px;
+      width: 6px;
+      height: 6px;
+      flex: 0 0 6px;
       border-radius: 50%;
-      background: #d47768;
-      box-shadow: 0 0 0 3px rgba(212, 119, 104, 0.13);
+      background: #e35b45;
+      box-shadow: 0 0 0 3px rgba(227, 91, 69, 0.16);
     }
     .error-dot[hidden] { display: none; }
     .collapse {
-      display: grid;
-      width: 25px;
-      height: 25px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      width: auto;
+      min-width: 25px;
+      height: 24px;
       padding: 0;
-      place-items: center;
-      border: 1px solid rgba(236, 203, 124, 0.7);
-      border-radius: 999px;
-      background: rgba(236, 203, 124, 0.12);
-      color: #f0d49a;
-      font: 16px/1 Georgia, serif;
+      border: 1px solid rgba(203, 168, 94, 0.42);
+      border-radius: 4px;
+      background: rgba(201, 164, 92, 0.08);
+      color: #e9cc8a;
+      font: 15px/1 Georgia, serif;
       cursor: pointer;
       transition:
         background 120ms ease,
@@ -238,227 +289,441 @@
         color 120ms ease;
     }
     .collapse:hover {
-      border-color: #f2d68f;
-      background: rgba(236, 203, 124, 0.26);
+      border-color: rgba(243, 221, 166, 0.8);
+      background: rgba(201, 164, 92, 0.18);
       color: #fff0c7;
     }
-    .panel.collapsed .collapse {
-      display: flex;
-      width: auto;
-      min-width: 0;
-      height: 27px;
-      padding: 0 10px;
-      gap: 5px;
-      border: 1px solid rgba(236, 203, 124, 0.85);
-      border-radius: 999px;
-      background: rgba(236, 203, 124, 0.14);
-      color: #f6d996;
-      box-shadow: 0 0 0 3px rgba(236, 203, 124, 0.08);
-    }
+    .panel.collapsed .collapse { padding: 0 8px; }
     .panel.collapsed .collapse::after {
       content: "展开";
-      font: 700 12px/1 "Microsoft YaHei UI", sans-serif;
+      font: 11px/1 "Microsoft YaHei UI", sans-serif;
       letter-spacing: 0.5px;
-    }
-    .panel.collapsed .collapse:hover {
-      border-color: #f2d68f;
-      background: rgba(236, 203, 124, 0.26);
-      color: #fff0c7;
     }
     .collapse:focus-visible,
     .refresh:focus-visible,
     select:focus-visible,
-    input:focus-visible {
-      outline: 2px solid #e5c678;
+    input[type="number"]:focus-visible {
+      outline: 2px solid #e8c87a;
       outline-offset: 1px;
     }
     .body {
       min-height: 0;
       overflow-y: auto;
-      padding: 10px 11px 9px;
-    }
-    .basic-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 9px;
-    }
-    label {
-      display: grid;
-      gap: 4px;
-      color: #9fa9a4;
-      font-size: 11px;
-    }
-    select,
-    input {
-      width: 100%;
-      height: 31px;
+      padding: 11px 13px 11px;
       box-sizing: border-box;
-      border: 1px solid rgba(220, 184, 101, 0.22);
-      border-radius: 2px;
-      background: rgba(4, 8, 8, 0.62);
-      color: #e8dfcc;
-      font: 12px "Microsoft YaHei UI", sans-serif;
-      outline: none;
     }
-    select { padding: 0 7px; }
-    input { padding: 0 22px 0 7px; }
-    .seconds-field { position: relative; }
-    .seconds-field span {
-      position: absolute;
-      top: 50%;
-      right: 7px;
-      color: #74817e;
-      font-size: 11px;
-      transform: translateY(-50%);
-      pointer-events: none;
+    .section-caption {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 9px;
+      color: #c4a063;
+      font-size: 10.5px;
+      letter-spacing: 2px;
+      white-space: nowrap;
+    }
+    .section-caption::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(201, 164, 92, 0.28), transparent);
     }
     .filters-grid {
       display: grid;
-      grid-template-columns: 1fr;
-      gap: 9px;
-      padding: 10px 0;
-      border-top: 1px solid rgba(220, 184, 101, 0.14);
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
     }
     .filter-row {
       display: grid;
-      grid-template-columns: 52px minmax(0, 1fr);
+      grid-template-columns: 54px minmax(0, 1fr);
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       min-width: 0;
-      color: #9fa9a4;
-      font-size: 11px;
+      margin: 0;
     }
-    .filter-row .seconds-field input { height: 29px; }
+    label.filter-row { cursor: pointer; }
+    .filter-row > span:first-child {
+      color: #b9af9d;
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+    select {
+      width: 100%;
+      height: 28px;
+      box-sizing: border-box;
+      padding: 0 24px 0 9px;
+      appearance: none;
+      -webkit-appearance: none;
+      border: 1px solid rgba(203, 168, 94, 0.24);
+      border-radius: 3px;
+      outline: none;
+      background: #120f0d;
+      color: #efe4cb;
+      font: 12px "Microsoft YaHei UI", sans-serif;
+      cursor: pointer;
+      transition: border-color 120ms ease;
+    }
+    select:hover { border-color: rgba(203, 168, 94, 0.42); }
+    option { background: #1c1714; color: #efe4cb; }
+    .select-wrap {
+      position: relative;
+      display: block;
+      min-width: 0;
+    }
+    .select-wrap::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: 11px;
+      width: 5px;
+      height: 5px;
+      border-right: 1.5px solid #c9a45c;
+      border-bottom: 1.5px solid #c9a45c;
+      transform: translateY(-68%) rotate(45deg);
+      pointer-events: none;
+    }
+    input[type="number"] {
+      height: 28px;
+      box-sizing: border-box;
+      border: 1px solid rgba(203, 168, 94, 0.24);
+      border-radius: 3px;
+      outline: none;
+      background: #120f0d;
+      color: #f0e4c8;
+      font: 12px "Microsoft YaHei UI", sans-serif;
+      appearance: textfield;
+      -moz-appearance: textfield;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+    input[type="number"]:hover { border-color: rgba(203, 168, 94, 0.42); }
+    input[type="number"]:focus {
+      border-color: #d6b267;
+      background: #17120f;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      margin: 0;
+      -webkit-appearance: none;
+    }
+    .num-field {
+      position: relative;
+      display: inline-block;
+      justify-self: end;
+      width: 62px;
+    }
+    .num-field input {
+      width: 100%;
+      padding: 0 23px 0 6px;
+      text-align: right;
+    }
+    .num-field .unit {
+      position: absolute;
+      top: 50%;
+      right: 7px;
+      color: #9c8b6c;
+      font-size: 10.5px;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
     .range-filter {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+      display: flex;
       align-items: center;
-      gap: 4px;
+      justify-content: flex-end;
+      gap: 5px;
       min-width: 0;
     }
     .range-filter input {
-      width: 100%;
-      height: 29px;
+      width: 40px;
       padding: 0 4px;
       text-align: center;
     }
-    .range-filter span {
-      color: #7f8b88;
-      font-size: 10px;
-      white-space: nowrap;
+    .range-sep,
+    .range-unit {
+      color: #9c8b6c;
+      font-size: 10.5px;
     }
+    .range-unit { margin-left: 1px; }
     .segmented {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      overflow: hidden;
-      border: 1px solid rgba(220, 184, 101, 0.2);
-      border-radius: 3px;
+      gap: 2px;
+      padding: 2px;
+      border: 1px solid rgba(203, 168, 94, 0.22);
+      border-radius: 4px;
+      background: #0f0c0b;
     }
     .segmented button {
       min-width: 0;
-      height: 29px;
+      height: 23px;
       padding: 0 2px;
       border: 0;
-      border-right: 1px solid rgba(220, 184, 101, 0.14);
-      background: rgba(0, 0, 0, 0.22);
-      color: #87918d;
-      font: 11px "Microsoft YaHei UI", sans-serif;
+      border-radius: 3px;
+      background: transparent;
+      color: #928d82;
+      font: 11.5px "Microsoft YaHei UI", sans-serif;
       cursor: pointer;
+      transition: background 120ms ease, color 120ms ease;
       white-space: nowrap;
     }
-    .segmented button:last-child { border-right: 0; }
+    .segmented button:hover {
+      background: rgba(201, 164, 92, 0.09);
+      color: #e5d4ab;
+    }
     .segmented button[aria-pressed="true"] {
-      background: rgba(82, 201, 120, 0.2);
-      color: #bff1cc;
-      box-shadow: inset 0 -2px #52c978;
+      background: linear-gradient(
+        180deg,
+        rgba(87, 199, 139, 0.26),
+        rgba(87, 199, 139, 0.14)
+      );
+      box-shadow: inset 0 0 0 1px rgba(87, 199, 139, 0.38);
+      color: #c6f5d5;
+      font-weight: 700;
     }
-    .auto-controls {
-      display: grid;
-      grid-template-columns: 1fr;
-      align-items: stretch;
-      gap: 8px;
-      margin-top: 9px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(220, 184, 101, 0.12);
+    .segmented button:focus-visible {
+      outline: 2px solid #e8c87a;
+      outline-offset: 1px;
     }
-    .auto-toggle {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      min-height: 31px;
-      color: #c5d8cc;
-    }
-    .auto-toggle input {
-      width: 16px;
-      height: 16px;
-      padding: 0;
-      accent-color: #52c978;
-    }
-    .progress-area { margin-top: 7px; }
-    .progress-area[hidden] { display: none; }
-    .progress-head {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 4px;
-      color: #87a493;
-      font-size: 10px;
-    }
-    .progress-track {
-      height: 5px;
-      overflow: hidden;
-      border: 1px solid rgba(91, 220, 135, 0.18);
-      border-radius: 3px;
-      background: rgba(0, 0, 0, 0.34);
-    }
-    .progress-fill {
-      display: block;
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(90deg, #3fa862, #74e19e);
-      transform-origin: left center;
-      transition: width 120ms linear;
-    }
-    .refresh {
-      width: 100%;
-      min-height: 36px;
-      margin-top: 9px;
-      border: 1px solid rgba(220, 184, 101, 0.52);
-      border-radius: 2px;
-      background: linear-gradient(135deg, #9b7437, #5d431d);
-      color: #fff0c7;
-      font: 700 13px "Microsoft YaHei UI", sans-serif;
-      cursor: pointer;
-    }
-    .refresh:disabled {
-      cursor: wait;
-      filter: grayscale(0.55);
-      opacity: 0.65;
+    .interval-row {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(203, 168, 94, 0.14);
     }
     .error-banner {
-      margin-top: 8px;
-      padding: 6px 8px;
-      border-left: 2px solid #d47768;
-      background: rgba(120, 47, 38, 0.14);
-      color: #e3a398;
+      margin-top: 10px;
+      padding: 6px 9px;
+      overflow: hidden;
+      border: 1px solid rgba(200, 68, 46, 0.26);
+      border-left: 3px solid #c8442e;
+      border-radius: 3px;
+      background: rgba(178, 58, 38, 0.15);
+      color: #f4b5a7;
       font-size: 11px;
       line-height: 1.45;
-      overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
     .error-banner[hidden] { display: none; }
     .panel-footer {
       flex: 0 0 auto;
-      padding: 8px 12px 7px;
-      border-top: 1px solid rgba(220, 184, 101, 0.18);
-      background: rgba(8, 13, 14, 0.76);
+      padding: 10px 12px 8px;
+      border-top: 1px solid rgba(203, 168, 94, 0.2);
+      background: rgba(11, 9, 8, 0.55);
+    }
+    .footer-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr);
+      align-items: stretch;
+      gap: 8px;
+    }
+    .progress-area {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      padding: 6px 7px 6px 6px;
+      border: 1px solid rgba(87, 199, 139, 0.28);
+      border-radius: 5px;
+      background: linear-gradient(
+        160deg,
+        rgba(87, 199, 139, 0.1),
+        rgba(18, 15, 13, 0.6)
+      );
+      transition: border-color 150ms ease, background 150ms ease;
+    }
+    .progress-ring {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+    }
+    .progress-ring svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+    .progress-ring-track,
+    .progress-ring-fill {
+      fill: none;
+      stroke-width: 3.4;
+    }
+    .progress-ring-track { stroke: rgba(203, 168, 94, 0.18); }
+    .progress-ring-fill {
+      stroke: #57c78b;
+      stroke-linecap: round;
+      stroke-dasharray: 100.53;
+      stroke-dashoffset: 0;
+      filter: drop-shadow(0 0 3px rgba(87, 199, 139, 0.35));
+      transition: stroke-dashoffset 120ms linear, stroke 150ms ease;
+    }
+    .progress-ring-number {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: #f5e3b8;
+      font: 700 14px/1 Georgia, "Times New Roman", serif;
+      font-variant-numeric: tabular-nums;
+    }
+    .progress-text {
+      display: grid;
+      gap: 4px;
+      min-width: 0;
+    }
+    .auto-toggle {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .auto-toggle input {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      opacity: 0;
+    }
+    .switch-track {
+      position: relative;
+      display: inline-block;
+      width: 26px;
+      height: 15px;
+      flex: 0 0 26px;
+      box-sizing: border-box;
+      border: 1px solid rgba(203, 168, 94, 0.3);
+      border-radius: 999px;
+      background: #241d18;
+      transition: background 150ms ease, border-color 150ms ease;
+    }
+    .switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #8d7b60;
+      transition: transform 150ms ease, background 150ms ease;
+    }
+    .auto-toggle input:checked + .switch-track {
+      border-color: rgba(87, 199, 139, 0.65);
+      background: rgba(87, 199, 139, 0.28);
+    }
+    .auto-toggle input:checked + .switch-track .switch-thumb {
+      background: #6ee7a0;
+      box-shadow: 0 0 5px rgba(110, 231, 160, 0.5);
+      transform: translateX(11px);
+    }
+    .auto-toggle input:focus-visible + .switch-track {
+      outline: 2px solid #e8c87a;
+      outline-offset: 2px;
+    }
+    .auto-toggle-text {
+      color: #e3d7be;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .progress-state {
+      overflow: hidden;
+      color: #8faf9c;
+      font-size: 10px;
+      line-height: 1.2;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .progress-area.is-paused {
+      border-color: rgba(216, 178, 102, 0.36);
+      background: linear-gradient(
+        160deg,
+        rgba(216, 178, 102, 0.1),
+        rgba(18, 15, 13, 0.6)
+      );
+    }
+    .progress-area.is-paused .progress-ring-fill {
+      stroke: #d8b266;
+      filter: drop-shadow(0 0 3px rgba(216, 178, 102, 0.3));
+    }
+    .progress-area.is-off {
+      border-color: rgba(203, 168, 94, 0.14);
+      background: rgba(18, 15, 13, 0.5);
+    }
+    .progress-area.is-off .progress-ring-track { stroke: rgba(140, 130, 112, 0.2); }
+    .progress-area.is-off .progress-ring-fill {
+      stroke: transparent;
+      filter: none;
+    }
+    .progress-area.is-off .progress-ring-number { color: #6e6454; }
+    .progress-area.is-off .auto-toggle-text { color: #8d8270; font-weight: 400; }
+    .progress-area.is-off .progress-state { color: #6e6454; }
+    .refresh {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      min-height: 48px;
+      margin: 0;
+      padding: 0 8px;
+      border: 1px solid #e3c077;
+      border-radius: 5px;
+      background: linear-gradient(180deg, #dab468 0%, #b4873c 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 244, 214, 0.4),
+        0 2px 8px rgba(0, 0, 0, 0.32);
+      color: #261a08;
+      font: 700 13px/1 "Microsoft YaHei UI", sans-serif;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: filter 120ms ease, transform 80ms ease, opacity 120ms ease;
+      white-space: nowrap;
+    }
+    .refresh:hover:not(:disabled) { filter: brightness(1.08); }
+    .refresh:active:not(:disabled) { transform: translateY(1px); }
+    .refresh:disabled {
+      cursor: wait;
+      opacity: 0.8;
+    }
+    .refresh:disabled::before {
+      content: "";
+      width: 11px;
+      height: 11px;
+      flex: 0 0 11px;
+      box-sizing: border-box;
+      border: 1.5px solid rgba(38, 26, 8, 0.3);
+      border-top-color: #261a08;
+      border-radius: 50%;
+      animation: sgs-refresh-spin 0.8s linear infinite;
+    }
+    @keyframes sgs-refresh-spin {
+      to { transform: rotate(360deg); }
     }
     .footer-meta {
       display: flex;
       justify-content: flex-end;
-      margin-top: 4px;
-      color: #70817f;
-      font-size: 10px;
+      margin-top: 6px;
+      margin-right: 3px;
+      color: #77684f;
+      font-size: 9.5px;
+      letter-spacing: 0.5px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .panel,
+      .collapse,
+      .refresh,
+      .progress-ring-fill,
+      .progress-area,
+      .switch-track,
+      .switch-thumb,
+      .segmented button {
+        transition: none;
+      }
+      .refresh:disabled::before { animation: none; }
     }
   `;
 
@@ -469,6 +734,7 @@
   panel.innerHTML = `
     <div class="panel-head" data-drag-handle>
       <div class="panel-title">
+        <span class="seal" aria-hidden="true">监</span>
         <span class="title">房间监控</span>
         <span class="error-dot" data-error-dot hidden title="出现错误"></span>
       </div>
@@ -484,18 +750,19 @@
       </div>
     </div>
     <div class="body">
-      <div class="basic-grid">
-        <label>
-          <span>玩法</span>
-          <select data-target-mode>
-            <option value="身份标准">身份标准</option>
-          </select>
-        </label>
-      </div>
+      <div class="section-caption">筛选条件</div>
       <div class="filters-grid">
-        <div class="filter-row">
+        <label class="filter-row">
+          <span>玩法</span>
+          <span class="select-wrap">
+            <select data-target-mode>
+              <option value="身份标准">身份标准</option>
+            </select>
+          </span>
+        </label>
+        <label class="filter-row">
           <span>出手时间</span>
-          <span class="seconds-field">
+          <span class="num-field">
             <input
               data-threshold
               type="number"
@@ -504,18 +771,18 @@
               step="1"
               aria-label="出手时间上限"
             />
-            <span>秒</span>
+            <span class="unit" aria-hidden="true">秒</span>
           </span>
-        </div>
-        <div class="filter-row">
+        </label>
+        <label class="filter-row">
           <span>人数</span>
-          <div class="range-filter" role="group" aria-label="当前人数筛选">
+          <span class="range-filter" role="group" aria-label="当前人数筛选">
             <input data-player-min type="number" min="1" max="8" step="1" aria-label="最少人数" />
-            <span>至</span>
+            <span class="range-sep">至</span>
             <input data-player-max type="number" min="1" max="8" step="1" aria-label="最多人数" />
-            <span>人</span>
-          </div>
-        </div>
+            <span class="range-unit">人</span>
+          </span>
+        </label>
         <div class="filter-row">
           <span>密码</span>
           <div class="segmented" role="group" aria-label="密码筛选">
@@ -541,40 +808,57 @@
           </div>
         </div>
       </div>
-      <div class="auto-controls">
-        <label class="auto-toggle">
-          <input data-auto-refresh type="checkbox" />
-          <span>自动刷新</span>
-        </label>
-        <label>
-          <span>间隔</span>
-          <span class="seconds-field">
-            <input data-refresh-interval type="number" min="5" max="15" step="1" />
-            <span>秒</span>
-          </span>
-        </label>
-      </div>
+      <label class="filter-row interval-row" title="自动刷新的间隔，5～15 秒">
+        <span>刷新间隔</span>
+        <span class="num-field">
+          <input
+            data-refresh-interval
+            type="number"
+            min="5"
+            max="15"
+            step="1"
+            aria-label="自动刷新间隔（秒）"
+          />
+          <span class="unit" aria-hidden="true">秒</span>
+        </span>
+      </label>
       <div class="error-banner" data-error role="status" aria-live="polite" hidden></div>
     </div>
     <div class="panel-footer">
-      <div class="progress-area" data-progress-area>
-        <div class="progress-head">
-          <span data-next-refresh>下次刷新 5 秒</span>
-          <span data-progress-state>自动</span>
+      <div class="footer-row">
+        <div class="progress-area" data-progress-area>
+          <span
+            class="progress-ring"
+            data-progress
+            role="progressbar"
+            aria-label="自动刷新倒计时"
+            aria-valuemin="0"
+            aria-valuemax="5"
+            aria-valuenow="5"
+          >
+            <svg viewBox="0 0 40 40" focusable="false" aria-hidden="true">
+              <circle class="progress-ring-track" cx="20" cy="20" r="16"></circle>
+              <circle
+                class="progress-ring-fill"
+                data-progress-fill
+                cx="20"
+                cy="20"
+                r="16"
+              ></circle>
+            </svg>
+            <span class="progress-ring-number" data-progress-seconds>5</span>
+          </span>
+          <span class="progress-text">
+            <label class="auto-toggle">
+              <input data-auto-refresh type="checkbox" />
+              <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+              <span class="auto-toggle-text">自动刷新</span>
+            </label>
+            <span class="progress-state" data-progress-state>下次刷新</span>
+          </span>
         </div>
-        <div
-          class="progress-track"
-          data-progress
-          role="progressbar"
-          aria-label="自动刷新倒计时"
-          aria-valuemin="0"
-          aria-valuemax="5"
-          aria-valuenow="5"
-        >
-          <span class="progress-fill" data-progress-fill></span>
-        </div>
+        <button class="refresh" type="button" data-refresh>刷新并检测</button>
       </div>
-      <button class="refresh" type="button" data-refresh>刷新并检测</button>
       <div class="footer-meta">
         <span data-version></span>
       </div>
@@ -593,12 +877,12 @@
     errorBanner: shadow.querySelector("[data-error]"),
     errorDot: shadow.querySelector("[data-error-dot]"),
     filterButtons: [...shadow.querySelectorAll("[data-filter]")],
-    nextRefresh: shadow.querySelector("[data-next-refresh]"),
     playerMax: shadow.querySelector("[data-player-max]"),
     playerMin: shadow.querySelector("[data-player-min]"),
     progress: shadow.querySelector("[data-progress]"),
     progressArea: shadow.querySelector("[data-progress-area]"),
     progressFill: shadow.querySelector("[data-progress-fill]"),
+    progressNumber: shadow.querySelector("[data-progress-seconds]"),
     progressState: shadow.querySelector("[data-progress-state]"),
     refreshButton: shadow.querySelector("[data-refresh]"),
     refreshInterval: shadow.querySelector("[data-refresh-interval]"),
@@ -834,18 +1118,38 @@
     nextRefreshAt = 0;
   }
 
+  const PROGRESS_RING_RADIUS = 16;
+  const PROGRESS_RING_LENGTH = 2 * Math.PI * PROGRESS_RING_RADIUS;
+
+  function setProgressRing(ratio) {
+    refs.progressFill.style.strokeDashoffset = String(
+      PROGRESS_RING_LENGTH * (1 - Math.max(0, Math.min(1, ratio))),
+    );
+  }
+
   function updateAutoProgress() {
     const enabled = Boolean(settings.autoRefreshEnabled);
     refs.autoRefresh.checked = enabled;
-    refs.progressArea.hidden = !enabled;
-    if (!enabled) return;
+    refs.progressArea.classList.toggle("is-off", !enabled);
+    refs.progressArea.classList.toggle(
+      "is-paused",
+      enabled && !manualBusy && document.visibilityState !== "visible",
+    );
+    if (!enabled) {
+      setProgressRing(0);
+      refs.progressNumber.textContent = "—";
+      refs.progressState.textContent = "已关闭";
+      refs.progress.setAttribute("aria-valuenow", "0");
+      refs.progress.setAttribute("aria-valuetext", "自动刷新已关闭");
+      return;
+    }
 
     const intervalMs = settings.refreshIntervalSeconds * 1000;
     refs.progress.setAttribute("aria-valuemax", String(settings.refreshIntervalSeconds));
     if (manualBusy) {
-      refs.progressFill.style.width = "0%";
-      refs.nextRefresh.textContent = "正在刷新";
-      refs.progressState.textContent = "自动";
+      setProgressRing(0);
+      refs.progressNumber.textContent = "…";
+      refs.progressState.textContent = "正在刷新";
       refs.progress.setAttribute("aria-valuenow", "0");
       refs.progress.setAttribute("aria-valuetext", "正在刷新");
       return;
@@ -855,30 +1159,23 @@
       remainingMs =
         pausedRemainingMs ??
         (nextRefreshAt > 0 ? Math.max(0, nextRefreshAt - Date.now()) : intervalMs);
-      refs.nextRefresh.textContent = `已暂停 · 剩余 ${Math.max(
-        0,
-        Math.ceil(remainingMs / 1000),
-      )} 秒`;
+      refs.progressState.textContent = "已暂停";
     } else if (nextRefreshAt > 0) {
       remainingMs = Math.max(0, nextRefreshAt - Date.now());
-      refs.nextRefresh.textContent = `下次刷新 ${Math.max(
-        0,
-        Math.ceil(remainingMs / 1000),
-      )} 秒`;
+      refs.progressState.textContent = "下次刷新";
     } else {
       remainingMs = intervalMs;
-      refs.nextRefresh.textContent = "准备自动刷新";
+      refs.progressState.textContent = "下次刷新";
     }
-    const ratio = Math.max(0, Math.min(1, remainingMs / intervalMs));
-    refs.progressFill.style.width = `${ratio * 100}%`;
-    refs.progressState.textContent = "自动";
-    refs.progress.setAttribute(
-      "aria-valuenow",
-      String(Math.max(0, Math.ceil(remainingMs / 1000))),
-    );
+    const seconds = Math.max(0, Math.ceil(remainingMs / 1000));
+    setProgressRing(remainingMs / intervalMs);
+    refs.progressNumber.textContent = String(seconds);
+    refs.progress.setAttribute("aria-valuenow", String(seconds));
     refs.progress.setAttribute(
       "aria-valuetext",
-      refs.nextRefresh.textContent,
+      document.visibilityState !== "visible"
+        ? `已暂停 · 剩余 ${seconds} 秒`
+        : `下次刷新 ${seconds} 秒`,
     );
   }
 
