@@ -31,6 +31,7 @@
   });
   const MIN_PLAYERS = 1;
   const MAX_PLAYERS = 8;
+  const SETTINGS_SAVE_DELAY_MS = 1000;
   const diagnostics = globalThis.RoomsHelperDiagnostics;
   diagnostics?.log("content.dependencies", {
     panelState: Boolean(globalThis.SanGuoShaPanelState),
@@ -160,7 +161,7 @@
       right: 12px;
       bottom: 12px;
       display: flex;
-      width: min(296px, calc(100vw - 16px));
+      width: min(212px, calc(100vw - 16px));
       max-height: calc(100vh - 20px);
       flex-direction: column;
       overflow: hidden;
@@ -193,7 +194,6 @@
       background-repeat: no-repeat;
       opacity: 0.5;
     }
-    .panel.collapsed { width: min(168px, calc(100vw - 16px)); }
     .panel.dragging {
       box-shadow:
         0 22px 60px rgba(0, 0, 0, 0.7),
@@ -226,7 +226,6 @@
     }
     .panel.collapsed .body,
     .panel.collapsed .panel-footer { display: none; }
-    .panel.collapsed .seal { display: none; }
     .panel-title,
     .panel-actions {
       display: flex;
@@ -258,7 +257,6 @@
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
       white-space: nowrap;
     }
-    .panel.collapsed .title { font-size: 14px; letter-spacing: 1px; }
     .error-dot {
       width: 6px;
       height: 6px;
@@ -274,14 +272,16 @@
       justify-content: center;
       gap: 4px;
       width: auto;
-      min-width: 25px;
       height: 24px;
-      padding: 0;
+      box-sizing: border-box;
+      padding: 0 8px;
       border: 1px solid rgba(203, 168, 94, 0.42);
       border-radius: 4px;
       background: rgba(201, 164, 92, 0.08);
       color: #e9cc8a;
-      font: 15px/1 Georgia, serif;
+      font: 11px/1 "Microsoft YaHei UI", sans-serif;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
       cursor: pointer;
       transition:
         background 120ms ease,
@@ -293,12 +293,6 @@
       background: rgba(201, 164, 92, 0.18);
       color: #fff0c7;
     }
-    .panel.collapsed .collapse { padding: 0 8px; }
-    .panel.collapsed .collapse::after {
-      content: "展开";
-      font: 11px/1 "Microsoft YaHei UI", sans-serif;
-      letter-spacing: 0.5px;
-    }
     .collapse:focus-visible,
     .refresh:focus-visible,
     select:focus-visible,
@@ -309,14 +303,14 @@
     .body {
       min-height: 0;
       overflow-y: auto;
-      padding: 11px 13px 11px;
+      padding: 10px;
       box-sizing: border-box;
     }
     .section-caption {
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-bottom: 9px;
+      margin-bottom: 7px;
       color: #c4a063;
       font-size: 10.5px;
       letter-spacing: 2px;
@@ -331,13 +325,13 @@
     .filters-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      gap: 8px;
+      gap: 6px;
     }
     .filter-row {
       display: grid;
-      grid-template-columns: 54px minmax(0, 1fr);
+      grid-template-columns: 70px minmax(0, 1fr);
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       min-width: 0;
       margin: 0;
     }
@@ -351,7 +345,7 @@
       width: 100%;
       height: 28px;
       box-sizing: border-box;
-      padding: 0 24px 0 9px;
+      padding: 0 22px 0 8px;
       appearance: none;
       -webkit-appearance: none;
       border: 1px solid rgba(203, 168, 94, 0.24);
@@ -374,7 +368,7 @@
       content: "";
       position: absolute;
       top: 50%;
-      right: 11px;
+      right: 9px;
       width: 5px;
       height: 5px;
       border-right: 1.5px solid #c9a45c;
@@ -429,11 +423,11 @@
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      gap: 5px;
+      gap: 4px;
       min-width: 0;
     }
     .range-filter input {
-      width: 40px;
+      width: 38px;
       padding: 0 4px;
       text-align: center;
     }
@@ -484,8 +478,8 @@
       outline-offset: 1px;
     }
     .interval-row {
-      margin-top: 10px;
-      padding-top: 10px;
+      margin-top: 8px;
+      padding-top: 8px;
       border-top: 1px solid rgba(203, 168, 94, 0.14);
     }
     .error-banner {
@@ -505,22 +499,22 @@
     .error-banner[hidden] { display: none; }
     .panel-footer {
       flex: 0 0 auto;
-      padding: 10px 12px 8px;
+      padding: 8px 4px 7px;
       border-top: 1px solid rgba(203, 168, 94, 0.2);
       background: rgba(11, 9, 8, 0.55);
     }
     .footer-row {
-      display: grid;
-      grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr);
+      display: flex;
       align-items: stretch;
-      gap: 8px;
+      gap: 4px;
     }
     .progress-area {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 3px;
+      flex: 1 1 auto;
       min-width: 0;
-      padding: 6px 7px 6px 6px;
+      padding: 3px;
       border: 1px solid rgba(87, 199, 139, 0.28);
       border-radius: 5px;
       background: linear-gradient(
@@ -532,9 +526,9 @@
     }
     .progress-ring {
       position: relative;
-      width: 36px;
-      height: 36px;
-      flex: 0 0 36px;
+      width: 28px;
+      height: 28px;
+      flex: 0 0 28px;
     }
     .progress-ring svg {
       display: block;
@@ -545,7 +539,7 @@
     .progress-ring-track,
     .progress-ring-fill {
       fill: none;
-      stroke-width: 3.4;
+      stroke-width: 3.6;
     }
     .progress-ring-track { stroke: rgba(203, 168, 94, 0.18); }
     .progress-ring-fill {
@@ -562,19 +556,14 @@
       display: grid;
       place-items: center;
       color: #f5e3b8;
-      font: 700 14px/1 Georgia, "Times New Roman", serif;
+      font: 700 13px/1 Georgia, "Times New Roman", serif;
       font-variant-numeric: tabular-nums;
-    }
-    .progress-text {
-      display: grid;
-      gap: 4px;
-      min-width: 0;
     }
     .auto-toggle {
       position: relative;
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 3px;
       cursor: pointer;
       white-space: nowrap;
     }
@@ -590,9 +579,9 @@
     .switch-track {
       position: relative;
       display: inline-block;
-      width: 26px;
-      height: 15px;
-      flex: 0 0 26px;
+      width: 30px;
+      height: 17px;
+      flex: 0 0 30px;
       box-sizing: border-box;
       border: 1px solid rgba(203, 168, 94, 0.3);
       border-radius: 999px;
@@ -603,8 +592,8 @@
       position: absolute;
       top: 2px;
       left: 2px;
-      width: 9px;
-      height: 9px;
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
       background: #8d7b60;
       transition: transform 150ms ease, background 150ms ease;
@@ -616,7 +605,7 @@
     .auto-toggle input:checked + .switch-track .switch-thumb {
       background: #6ee7a0;
       box-shadow: 0 0 5px rgba(110, 231, 160, 0.5);
-      transform: translateX(11px);
+      transform: translateX(15px);
     }
     .auto-toggle input:focus-visible + .switch-track {
       outline: 2px solid #e8c87a;
@@ -624,17 +613,9 @@
     }
     .auto-toggle-text {
       color: #e3d7be;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       line-height: 1.2;
-      white-space: nowrap;
-    }
-    .progress-state {
-      overflow: hidden;
-      color: #8faf9c;
-      font-size: 10px;
-      line-height: 1.2;
-      text-overflow: ellipsis;
       white-space: nowrap;
     }
     .progress-area.is-paused {
@@ -660,16 +641,15 @@
     }
     .progress-area.is-off .progress-ring-number { color: #6e6454; }
     .progress-area.is-off .auto-toggle-text { color: #8d8270; font-weight: 400; }
-    .progress-area.is-off .progress-state { color: #6e6454; }
     .refresh {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      width: 100%;
+      flex: 0 0 auto;
       min-height: 48px;
       margin: 0;
-      padding: 0 8px;
+      padding: 0 4px;
       border: 1px solid #e3c077;
       border-radius: 5px;
       background: linear-gradient(180deg, #dab468 0%, #b4873c 100%);
@@ -745,8 +725,8 @@
           data-collapse
           aria-expanded="true"
           aria-label="收起房间监控"
-          title="收起"
-        >−</button>
+          title="收缩"
+        >收缩</button>
       </div>
     </div>
     <div class="body">
@@ -761,7 +741,7 @@
           </span>
         </label>
         <label class="filter-row">
-          <span>出手时间</span>
+          <span>最大出手时间</span>
           <span class="num-field">
             <input
               data-threshold
@@ -769,7 +749,7 @@
               min="1"
               max="99"
               step="1"
-              aria-label="出手时间上限"
+              aria-label="最大出手时间"
             />
             <span class="unit" aria-hidden="true">秒</span>
           </span>
@@ -848,14 +828,11 @@
             </svg>
             <span class="progress-ring-number" data-progress-seconds>5</span>
           </span>
-          <span class="progress-text">
-            <label class="auto-toggle">
-              <input data-auto-refresh type="checkbox" />
-              <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
-              <span class="auto-toggle-text">自动刷新</span>
-            </label>
-            <span class="progress-state" data-progress-state>下次刷新</span>
-          </span>
+          <label class="auto-toggle">
+            <input data-auto-refresh type="checkbox" />
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+            <span class="auto-toggle-text">自动刷新</span>
+          </label>
         </div>
         <button class="refresh" type="button" data-refresh>刷新并检测</button>
       </div>
@@ -883,7 +860,6 @@
     progressArea: shadow.querySelector("[data-progress-area]"),
     progressFill: shadow.querySelector("[data-progress-fill]"),
     progressNumber: shadow.querySelector("[data-progress-seconds]"),
-    progressState: shadow.querySelector("[data-progress-state]"),
     refreshButton: shadow.querySelector("[data-refresh]"),
     refreshInterval: shadow.querySelector("[data-refresh-interval]"),
     targetMode: shadow.querySelector("[data-target-mode]"),
@@ -901,6 +877,8 @@
   let pendingRuntimeRefresh = null;
   let runtimeCommandSequence = 0;
   let autoRefreshTimer = null;
+  let settingsSaveTimer = null;
+  let settingsSavePromise = Promise.resolve();
   let progressTimer = null;
   let nextRefreshAt = 0;
   let pausedRemainingMs = null;
@@ -1049,13 +1027,13 @@
       panel.style.removeProperty("right");
       panel.style.removeProperty("bottom");
     }
-    refs.collapse.textContent = panelState.collapsed ? "+" : "−";
+    refs.collapse.textContent = panelState.collapsed ? "展开" : "收缩";
     refs.collapse.setAttribute("aria-expanded", String(!panelState.collapsed));
     refs.collapse.setAttribute(
       "aria-label",
       panelState.collapsed ? "展开房间监控" : "收起房间监控",
     );
-    refs.collapse.title = panelState.collapsed ? "展开" : "收起";
+    refs.collapse.title = panelState.collapsed ? "展开" : "收缩";
   }
 
   function currentPanelState() {
@@ -1089,13 +1067,13 @@
       panel.style.bottom = "auto";
     }
     panel.classList.toggle("collapsed", collapsed);
-    refs.collapse.textContent = collapsed ? "+" : "−";
+    refs.collapse.textContent = collapsed ? "展开" : "收缩";
     refs.collapse.setAttribute("aria-expanded", String(!collapsed));
     refs.collapse.setAttribute(
       "aria-label",
       collapsed ? "展开房间监控" : "收起房间监控",
     );
-    refs.collapse.title = collapsed ? "展开" : "收起";
+    refs.collapse.title = collapsed ? "展开" : "收缩";
     const rect = panel.getBoundingClientRect();
     const clamped = clampPanelPosition({
       left: rect.left,
@@ -1129,7 +1107,6 @@
 
   function updateAutoProgress() {
     const enabled = Boolean(settings.autoRefreshEnabled);
-    refs.autoRefresh.checked = enabled;
     refs.progressArea.classList.toggle("is-off", !enabled);
     refs.progressArea.classList.toggle(
       "is-paused",
@@ -1138,7 +1115,6 @@
     if (!enabled) {
       setProgressRing(0);
       refs.progressNumber.textContent = "—";
-      refs.progressState.textContent = "已关闭";
       refs.progress.setAttribute("aria-valuenow", "0");
       refs.progress.setAttribute("aria-valuetext", "自动刷新已关闭");
       return;
@@ -1149,7 +1125,6 @@
     if (manualBusy) {
       setProgressRing(0);
       refs.progressNumber.textContent = "…";
-      refs.progressState.textContent = "正在刷新";
       refs.progress.setAttribute("aria-valuenow", "0");
       refs.progress.setAttribute("aria-valuetext", "正在刷新");
       return;
@@ -1159,13 +1134,10 @@
       remainingMs =
         pausedRemainingMs ??
         (nextRefreshAt > 0 ? Math.max(0, nextRefreshAt - Date.now()) : intervalMs);
-      refs.progressState.textContent = "已暂停";
     } else if (nextRefreshAt > 0) {
       remainingMs = Math.max(0, nextRefreshAt - Date.now());
-      refs.progressState.textContent = "下次刷新";
     } else {
       remainingMs = intervalMs;
-      refs.progressState.textContent = "下次刷新";
     }
     const seconds = Math.max(0, Math.ceil(remainingMs / 1000));
     setProgressRing(remainingMs / intervalMs);
@@ -1201,6 +1173,7 @@
   }
 
   async function disableAutoRefreshAfterMatch() {
+    await flushSettingsSave();
     settings = { ...settings, autoRefreshEnabled: false };
     refs.autoRefresh.checked = false;
     clearAutoTimers();
@@ -1280,6 +1253,8 @@
 
   async function manualRefresh({ trigger = "manual" } = {}) {
     if (manualBusy) return;
+    manualBusy = true;
+    await flushSettingsSave();
     const stoppedAutoForManual =
       trigger === "manual" && settings.autoRefreshEnabled;
     if (stoppedAutoForManual) {
@@ -1288,7 +1263,6 @@
     }
     clearAutoTimers();
     pausedRemainingMs = null;
-    manualBusy = true;
     diagnostics?.log(`${trigger}-refresh.start`, settings);
     refs.refreshButton.disabled = true;
     refs.refreshButton.textContent = "刷新中…";
@@ -1423,6 +1397,29 @@
     await runtimeCommand("setSettings").catch(() => undefined);
   }
 
+  function startSaveSettings() {
+    const run = () => saveSettings().catch(() => undefined);
+    settingsSavePromise = settingsSavePromise.then(run, run);
+    return settingsSavePromise;
+  }
+
+  function scheduleSaveSettings() {
+    if (settingsSaveTimer) clearTimeout(settingsSaveTimer);
+    settingsSaveTimer = setTimeout(() => {
+      settingsSaveTimer = null;
+      startSaveSettings();
+    }, SETTINGS_SAVE_DELAY_MS);
+  }
+
+  async function flushSettingsSave() {
+    if (settingsSaveTimer) {
+      clearTimeout(settingsSaveTimer);
+      settingsSaveTimer = null;
+      startSaveSettings();
+    }
+    await settingsSavePromise;
+  }
+
   async function loadSettings() {
     const stored = await chrome.storage.local.get(SETTINGS_KEY);
     settings = { ...DEFAULT_SETTINGS, ...(stored[SETTINGS_KEY] || {}) };
@@ -1448,29 +1445,80 @@
   });
 
   refs.targetMode.addEventListener("change", () => {
-    saveSettings().catch(() => undefined);
+    scheduleSaveSettings();
   });
   refs.threshold.addEventListener("change", () => {
-    saveSettings().catch(() => undefined);
+    scheduleSaveSettings();
+  });
+  refs.threshold.addEventListener("input", () => {
+    scheduleSaveSettings();
   });
   refs.autoRefresh.addEventListener("change", () => {
-    saveSettings().catch(() => undefined);
+    scheduleSaveSettings();
   });
   refs.refreshInterval.addEventListener("change", () => {
-    saveSettings().catch(() => undefined);
+    scheduleSaveSettings();
+  });
+  refs.refreshInterval.addEventListener("input", () => {
+    scheduleSaveSettings();
   });
   refs.playerMin.addEventListener("change", () => {
-    saveSettings().catch(() => undefined);
+    scheduleSaveSettings();
+  });
+  refs.playerMin.addEventListener("input", () => {
+    scheduleSaveSettings();
   });
   refs.playerMax.addEventListener("change", () => {
-    saveSettings().catch(() => undefined);
+    scheduleSaveSettings();
+  });
+  refs.playerMax.addEventListener("input", () => {
+    scheduleSaveSettings();
   });
   for (const button of refs.filterButtons) {
     button.addEventListener("click", () => {
       setFilterValue(button.dataset.filter, button.dataset.value);
-      saveSettings().catch(() => undefined);
+      scheduleSaveSettings();
     });
   }
+
+  const numericInputs = new Set([
+    refs.threshold,
+    refs.playerMin,
+    refs.playerMax,
+    refs.refreshInterval,
+  ]);
+
+  function handleNumberWheel(event) {
+    if (!event.deltaY || event.ctrlKey) return;
+    const target = event.composedPath?.()[0] || event.target;
+    if (
+      !numericInputs.has(target) ||
+      shadow.activeElement !== target
+    ) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    const step = Number(target.step) || 1;
+    const min = Number(target.min);
+    const max = Number(target.max);
+    const current = Number(target.value);
+    const base = target.value !== "" && Number.isFinite(current)
+      ? Math.round(current)
+      : Number.isFinite(min) ? min : 0;
+    const direction = event.deltaY < 0 ? 1 : -1;
+    let next = base + direction * step;
+    if (Number.isFinite(max)) next = Math.min(max, next);
+    if (Number.isFinite(min)) next = Math.max(min, next);
+    if (String(next) === target.value) return;
+    target.value = String(next);
+    target.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+
+  window.addEventListener("wheel", handleNumberWheel, {
+    capture: true,
+    passive: false,
+  });
 
   refs.dragHandle.addEventListener("pointerdown", (event) => {
     if (event.button !== 0 || event.target.closest("button")) return;
@@ -1510,6 +1558,13 @@
   }
   refs.dragHandle.addEventListener("pointerup", finishDrag);
   refs.dragHandle.addEventListener("pointercancel", finishDrag);
+
+  window.addEventListener("pagehide", () => {
+    if (!settingsSaveTimer) return;
+    clearTimeout(settingsSaveTimer);
+    settingsSaveTimer = null;
+    startSaveSettings();
+  });
 
   window.addEventListener("resize", () => {
     if (!panel.style.left && !panel.style.top) return;
