@@ -7,7 +7,7 @@
   const DEFAULT_SETTINGS = Object.freeze({
     targetMode: "身份标准",
     thresholdSeconds: 15,
-    autoRefreshEnabled: true,
+    autoRefreshEnabled: false,
     refreshIntervalSeconds: 5,
     filters: {
       playerMin: 1,
@@ -1427,7 +1427,7 @@
       99,
       Math.max(1, Number(settings.thresholdSeconds) || 15),
     );
-    settings.autoRefreshEnabled = settings.autoRefreshEnabled !== false;
+    settings.autoRefreshEnabled = settings.autoRefreshEnabled === true;
     settings.refreshIntervalSeconds = normalizeRefreshInterval(
       settings.refreshIntervalSeconds,
     );
