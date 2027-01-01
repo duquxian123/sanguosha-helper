@@ -319,6 +319,19 @@
           response(detail.id, { ok: true });
           return;
         }
+        if (type === "refreshAudio") {
+          const audio = globalThis.SanGuoShaAudioControl;
+          if (typeof audio?.refreshAudio !== "function") {
+            response(detail.id, {
+              ok: false,
+              error: "音量刷新脚本没有加载，请刷新游戏页面",
+            });
+            return;
+          }
+          const result = await audio.refreshAudio();
+          response(detail.id, { ok: true, audio: result });
+          return;
+        }
         response(detail.id, { ok: false, error: "未知的大厅命令" });
       } catch (error) {
         response(detail.id, {

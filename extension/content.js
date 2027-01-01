@@ -295,6 +295,7 @@
     }
     .collapse:focus-visible,
     .refresh:focus-visible,
+    .audio-refresh:focus-visible,
     select:focus-visible,
     input[type="number"]:focus-visible {
       outline: 2px solid #e8c87a;
@@ -683,6 +684,66 @@
     @keyframes sgs-refresh-spin {
       to { transform: rotate(360deg); }
     }
+    .audio-refresh {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      width: 100%;
+      min-height: 32px;
+      margin: 6px 0 0;
+      padding: 0 8px;
+      box-sizing: border-box;
+      border: 1px solid rgba(203, 168, 94, 0.46);
+      border-radius: 5px;
+      background: linear-gradient(180deg, #3a2d20 0%, #221a14 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(243, 221, 166, 0.12),
+        0 1px 4px rgba(0, 0, 0, 0.32);
+      color: #e9cc8a;
+      font: 700 12px/1 "Microsoft YaHei UI", sans-serif;
+      letter-spacing: 1px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition:
+        border-color 120ms ease,
+        color 120ms ease,
+        filter 120ms ease,
+        transform 80ms ease,
+        opacity 120ms ease;
+    }
+    .audio-refresh:hover:not(:disabled) {
+      border-color: rgba(243, 221, 166, 0.8);
+      color: #fff0c7;
+      filter: brightness(1.12);
+    }
+    .audio-refresh:active:not(:disabled) { transform: translateY(1px); }
+    .audio-refresh:disabled {
+      cursor: default;
+      opacity: 0.78;
+    }
+    .audio-refresh.is-busy:disabled { cursor: wait; }
+    .audio-refresh.is-busy::before {
+      content: "";
+      width: 11px;
+      height: 11px;
+      flex: 0 0 11px;
+      box-sizing: border-box;
+      border: 1.5px solid rgba(233, 204, 138, 0.28);
+      border-top-color: #e9cc8a;
+      border-radius: 50%;
+      animation: sgs-refresh-spin 0.8s linear infinite;
+    }
+    .audio-refresh.is-success:disabled {
+      border-color: rgba(87, 199, 139, 0.55);
+      background: linear-gradient(
+        180deg,
+        rgba(87, 199, 139, 0.2) 0%,
+        rgba(30, 28, 20, 0.94) 100%
+      );
+      color: #c6f5d5;
+      opacity: 1;
+    }
     .footer-meta {
       display: flex;
       justify-content: flex-end;
@@ -696,6 +757,7 @@
       .panel,
       .collapse,
       .refresh,
+      .audio-refresh,
       .progress-ring-fill,
       .progress-area,
       .switch-track,
@@ -703,7 +765,8 @@
       .segmented button {
         transition: none;
       }
-      .refresh:disabled::before { animation: none; }
+      .refresh:disabled::before,
+      .audio-refresh.is-busy::before { animation: none; }
     }
   `;
 
@@ -836,6 +899,7 @@
         </div>
         <button class="refresh" type="button" data-refresh>刷新并检测</button>
       </div>
+      <button class="audio-refresh" type="button" data-audio-refresh>刷新音量</button>
       <div class="footer-meta">
         <span data-version></span>
       </div>
@@ -848,6 +912,7 @@
   });
 
   const refs = {
+    audioRefreshButton: shadow.querySelector("[data-audio-refresh]"),
     autoRefresh: shadow.querySelector("[data-auto-refresh]"),
     collapse: shadow.querySelector("[data-collapse]"),
     dragHandle: shadow.querySelector("[data-drag-handle]"),
@@ -873,6 +938,8 @@
   let dragState = null;
   let resizeSaveTimer = null;
   let manualBusy = false;
+  let audioRefreshBusy = false;
+  let audioRefreshResetTimer = null;
   let lastRuntimeSnapshot = null;
   let pendingRuntimeRefresh = null;
   let runtimeCommandSequence = 0;
@@ -1327,6 +1394,46 @@
     }
   }
 
+  const AUDIO_REFRESH_SUCCESS_MS = 1500;
+
+  async function refreshAudio() {
+    if (audioRefreshBusy) return;
+    audioRefreshBusy = true;
+    if (audioRefreshResetTimer) {
+      clearTimeout(audioRefreshResetTimer);
+      audioRefreshResetTimer = null;
+    }
+    const button = refs.audioRefreshButton;
+    button.disabled = true;
+    button.classList.remove("is-success");
+    button.classList.add("is-busy");
+    button.setAttribute("aria-busy", "true");
+    button.textContent = "刷新中…";
+    setError("");
+    try {
+      const response = await runtimeCommand("refreshAudio");
+      if (!response?.ok) throw new Error(response?.error || "刷新音量失败");
+      button.classList.remove("is-busy");
+      button.removeAttribute("aria-busy");
+      button.classList.add("is-success");
+      button.textContent = "已刷新";
+      audioRefreshResetTimer = setTimeout(() => {
+        audioRefreshResetTimer = null;
+        audioRefreshBusy = false;
+        button.disabled = false;
+        button.classList.remove("is-success");
+        button.textContent = "刷新音量";
+      }, AUDIO_REFRESH_SUCCESS_MS);
+    } catch (error) {
+      audioRefreshBusy = false;
+      button.disabled = false;
+      button.classList.remove("is-busy");
+      button.removeAttribute("aria-busy");
+      button.textContent = "刷新音量";
+      setError(error?.message || "刷新音量失败");
+    }
+  }
+
   function setFilterValue(key, value) {
     for (const button of refs.filterButtons) {
       if (button.dataset.filter !== key) continue;
@@ -1442,6 +1549,10 @@
 
   refs.refreshButton.addEventListener("click", () => {
     manualRefresh().catch(() => undefined);
+  });
+
+  refs.audioRefreshButton.addEventListener("click", () => {
+    refreshAudio().catch(() => undefined);
   });
 
   refs.targetMode.addEventListener("change", () => {

@@ -31,6 +31,7 @@ function createHarness({
   waitingSelected = false,
   includeLobbyData = true,
   lobbyDataOverride = null,
+  audioControl = null,
 } = {}) {
   const listeners = new Map();
   const posted = [];
@@ -142,6 +143,7 @@ function createHarness({
     context.SanGuoShaLobbyData =
       lobbyDataOverride || globalThis.SanGuoShaLobbyData;
   }
+  if (audioControl) context.SanGuoShaAudioControl = audioControl;
   context.window = context;
   vm.createContext(context);
   const vmGlobal = vm.runInContext("globalThis", context);
@@ -372,6 +374,70 @@ test("running the runtime twice does not register duplicate listeners", () => {
     harness.ofKind("pong").filter((message) => message.id === "probe-dup").length,
     1,
   );
+});
+
+test("refreshAudio delegates to SanGuoShaAudioControl and returns its result", async () => {
+  const audioResult = {
+    ok: true,
+    url: "https://example.test/res/runtime/pc/voice/bgm/BackGroundMusic01.mp3",
+  };
+  let calls = 0;
+  let receivedArgs = null;
+  const harness = createHarness({
+    audioControl: {
+      async refreshAudio(...args) {
+        calls += 1;
+        receivedArgs = args;
+        return audioResult;
+      },
+    },
+  });
+  harness.send({ kind: "command", id: "audio-1", command: "refreshAudio" });
+  await flushAsync();
+
+  const response = harness
+    .ofKind("response")
+    .find((message) => message.id === "audio-1");
+  assert.equal(response.ok, true);
+  assert.deepEqual(response.audio, audioResult);
+  assert.equal(calls, 1);
+  assert.deepEqual(receivedArgs, []);
+  assert.equal(harness.roomWindow.isWaitCheckBox.selected, false);
+  assert.equal(harness.enterPageRequests(), 0);
+  assert.equal(harness.rows[0].__sanGuoShaRoomsHighlight, undefined);
+});
+
+test("refreshAudio without the audio control script answers with a clear error", async () => {
+  for (const audioControl of [null, {}, { refreshAudio: "not a function" }]) {
+    const harness = createHarness({ audioControl });
+    harness.send({ kind: "command", id: "audio-missing", command: "refreshAudio" });
+    await flushAsync();
+
+    const responses = harness.ofKind("response");
+    assert.equal(responses.length, 1);
+    assert.equal(responses[0].id, "audio-missing");
+    assert.equal(responses[0].ok, false);
+    assert.equal(responses[0].error, "音量刷新脚本没有加载，请刷新游戏页面");
+  }
+});
+
+test("refreshAudio passes through the error thrown by the audio control", async () => {
+  const harness = createHarness({
+    audioControl: {
+      async refreshAudio() {
+        throw new Error("背景音乐播放失败，请稍后重试");
+      },
+    },
+  });
+  harness.send({ kind: "command", id: "audio-fail", command: "refreshAudio" });
+  await flushAsync();
+
+  const responses = harness.ofKind("response");
+  assert.equal(responses.length, 1);
+  assert.equal(responses[0].id, "audio-fail");
+  assert.equal(responses[0].ok, false);
+  assert.equal(responses[0].error, "背景音乐播放失败，请稍后重试");
+  assert.equal("audio" in responses[0], false);
 });
 
 test("malformed bridge messages are ignored safely", async () => {

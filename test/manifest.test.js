@@ -34,12 +34,16 @@ test("content scripts never reuse the same file across worlds at the same run_at
   }
 });
 
-test("main world entry loads its own lobby data copy before the runtime", () => {
+test("main world loads lobby data, audio control, then the runtime", () => {
   const main = manifest.content_scripts.find(
     (entry) => entry.world === "MAIN",
   );
   assert.ok(main);
-  assert.deepEqual(main.js, ["lobby-data.main.js", "lobby-runtime.js"]);
+  assert.deepEqual(main.js, [
+    "lobby-data.main.js",
+    "audio-control.js",
+    "lobby-runtime.js",
+  ]);
   assert.equal(main.run_at, "document_idle");
 });
 
