@@ -12,6 +12,7 @@
     filters: {
       playerMin: 1,
       playerMax: 8,
+      seatMode: "random",
       password: "any",
       chat: "any",
       items: "any",
@@ -20,14 +21,21 @@
   const DEFAULT_FILTERS = Object.freeze({
     playerMin: 1,
     playerMax: 8,
+    seatMode: "random",
     password: "any",
     chat: "any",
     items: "any",
   });
   const FILTER_VALUES = Object.freeze({
+    seatMode: new Set(["any", "random", "fixed", "team"]),
     password: new Set(["any", "none", "has"]),
     chat: new Set(["any", "allowed", "forbidden"]),
     items: new Set(["any", "allowed", "banned"]),
+  });
+  const SEAT_MODE_VALUES = Object.freeze({
+    random: 1,
+    fixed: 2,
+    team: 3,
   });
   const MIN_PLAYERS = 1;
   const MAX_PLAYERS = 8;
@@ -124,6 +132,9 @@
       room.currentPlayers > filters.playerMax
     ) {
       return false;
+    }
+    if (filters.seatMode !== "any") {
+      if (room.seatMode !== SEAT_MODE_VALUES[filters.seatMode]) return false;
     }
     if (filters.password !== "any") {
       if (room.hasPassword === null) return false;
@@ -478,6 +489,14 @@
       outline: 2px solid #e8c87a;
       outline-offset: 1px;
     }
+    .segmented.segmented-four {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1px;
+    }
+    .segmented.segmented-four button {
+      padding: 0;
+      font-size: 11px;
+    }
     .interval-row {
       margin-top: 8px;
       padding-top: 8px;
@@ -826,6 +845,15 @@
             <span class="range-unit">人</span>
           </span>
         </label>
+        <div class="filter-row">
+          <span>座位模式</span>
+          <div class="segmented segmented-four" role="group" aria-label="座位模式筛选">
+            <button type="button" data-filter="seatMode" data-value="any" aria-pressed="false">不限</button>
+            <button type="button" data-filter="seatMode" data-value="random" aria-pressed="true">随机</button>
+            <button type="button" data-filter="seatMode" data-value="fixed" aria-pressed="false">固定</button>
+            <button type="button" data-filter="seatMode" data-value="team" aria-pressed="false">团队</button>
+          </div>
+        </div>
         <div class="filter-row">
           <span>密码</span>
           <div class="segmented" role="group" aria-label="密码筛选">
@@ -1461,6 +1489,7 @@
     refs.refreshInterval.value = String(settings.refreshIntervalSeconds);
     refs.playerMin.value = String(settings.filters.playerMin);
     refs.playerMax.value = String(settings.filters.playerMax);
+    setFilterValue("seatMode", settings.filters.seatMode);
     setFilterValue("password", settings.filters.password);
     setFilterValue("chat", settings.filters.chat);
     setFilterValue("items", settings.filters.items);
@@ -1482,6 +1511,7 @@
       filters: normalizeFilters({
         playerMin: refs.playerMin.value,
         playerMax: refs.playerMax.value,
+        seatMode: filterValue("seatMode"),
         password: filterValue("password"),
         chat: filterValue("chat"),
         items: filterValue("items"),

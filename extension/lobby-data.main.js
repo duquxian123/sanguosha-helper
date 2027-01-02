@@ -17,14 +17,22 @@
   const DEFAULT_FILTERS = Object.freeze({
     playerMin: 1,
     playerMax: 8,
+    seatMode: "random",
     password: "any",
     chat: "any",
     items: "any",
   });
   const FILTER_VALUES = Object.freeze({
+    seatMode: new Set(["any", "random", "fixed", "team"]),
     password: new Set(["any", "none", "has"]),
     chat: new Set(["any", "allowed", "forbidden"]),
     items: new Set(["any", "allowed", "banned"]),
+  });
+  // Game room attribute RandSeat: 1 随机模式, 2 固定模式, 3 团队模式, 4-7 其他玩法模式.
+  const SEAT_MODE_VALUES = Object.freeze({
+    random: 1,
+    fixed: 2,
+    team: 3,
   });
   const MIN_PLAYERS = 1;
   const MAX_PLAYERS = 8;
@@ -98,12 +106,14 @@
       typeof table?.ForbidChat === "boolean" ? table.ForbidChat : null;
     const banItem =
       typeof table?.IsBanItem === "boolean" ? table.IsBanItem : null;
+    const seatMode = finiteNumberOrNull(table?.RandSeat ?? table?.randSeat);
     return {
       tableId: cleanText(table?.TableID ?? table?.id),
       name: cleanText(table?.TableName ?? table?.Name ?? table?.name),
       seconds,
       currentPlayers,
       maxPlayers,
+      seatMode,
       status: stats === 1 ? "等待中" : stats === null ? "未知" : "游戏中",
       full:
         Number.isInteger(currentPlayers) && Number.isInteger(maxPlayers)
@@ -144,6 +154,7 @@
     return (
       filters.playerMin !== DEFAULT_FILTERS.playerMin ||
       filters.playerMax !== DEFAULT_FILTERS.playerMax ||
+      filters.seatMode !== DEFAULT_FILTERS.seatMode ||
       filters.password !== "any" ||
       filters.chat !== "any" ||
       filters.items !== "any"
@@ -172,6 +183,9 @@
       room.currentPlayers > filters.playerMax
     ) {
       return false;
+    }
+    if (filters.seatMode !== "any") {
+      if (room.seatMode !== SEAT_MODE_VALUES[filters.seatMode]) return false;
     }
     if (filters.password !== "any") {
       if (room.hasPassword === null) return false;

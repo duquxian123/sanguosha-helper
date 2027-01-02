@@ -20,6 +20,7 @@ test("maps public game table fields into room snapshots", () => {
     TableNowPlayer: 8,
     TableMaxPlayer: 8,
     TableNowStats: 1,
+    RandSeat: 2,
   });
 
   assert.deepEqual(room, {
@@ -28,6 +29,7 @@ test("maps public game table fields into room snapshots", () => {
     seconds: 10,
     currentPlayers: 8,
     maxPlayers: 8,
+    seatMode: 2,
     status: "等待中",
     full: true,
     hasPassword: null,
@@ -52,6 +54,7 @@ test("keeps missing numeric room fields unknown instead of converting them to ze
     seconds: null,
     currentPlayers: null,
     maxPlayers: null,
+    seatMode: null,
     status: "未知",
     full: null,
     hasPassword: null,
@@ -75,6 +78,7 @@ test("preserves valid zero values in room numeric fields", () => {
   assert.equal(room.maxPlayers, 8);
   assert.equal(room.status, "游戏中");
   assert.equal(room.full, false);
+  assert.equal(room.seatMode, null);
 });
 
 test("finds the active room window through the Laya scene graph", () => {
@@ -150,6 +154,7 @@ test("builds real-time eligibility from room fields", () => {
           TableNowPlayer: 8,
           TableMaxPlayer: 8,
           TableNowStats: 1,
+          RandSeat: 1,
         },
         {
           TableID: 2,
@@ -158,6 +163,7 @@ test("builds real-time eligibility from room fields", () => {
           TableNowPlayer: 5,
           TableMaxPlayer: 8,
           TableNowStats: 1,
+          RandSeat: 1,
         },
         {
           TableID: 3,
@@ -166,6 +172,7 @@ test("builds real-time eligibility from room fields", () => {
           TableNowPlayer: 4,
           TableMaxPlayer: 8,
           TableNowStats: 0,
+          RandSeat: 1,
         },
       ],
     },
@@ -187,13 +194,14 @@ test("builds real-time eligibility from room fields", () => {
   );
 });
 
-test("combines player range, password, chat and item filters with AND logic", () => {
+test("combines player range, seat mode, password, chat and item filters with AND logic", () => {
   const room = {
     tableId: "9001",
     name: "身份标准",
     seconds: 10,
     currentPlayers: 7,
     maxPlayers: 8,
+    seatMode: 3,
     status: "等待中",
     full: false,
     hasPassword: false,
@@ -205,6 +213,7 @@ test("combines player range, password, chat and item filters with AND logic", ()
     filters: {
       playerMin: 4,
       playerMax: 8,
+      seatMode: "team",
       password: "none",
       chat: "allowed",
       items: "allowed",
@@ -213,6 +222,10 @@ test("combines player range, password, chat and item filters with AND logic", ()
 
   assert.equal(matchesFilters(room, settings), true);
   assert.equal(hasActiveExtraFilters(settings.filters), true);
+  assert.equal(
+    matchesFilters({ ...room, seatMode: 1 }, settings),
+    false,
+  );
   assert.equal(
     matchesFilters(
       { ...room, forbidChat: true },
@@ -236,6 +249,7 @@ test("does not match a room when the current player count is unknown", () => {
     seconds: 10,
     currentPlayers: null,
     maxPlayers: 8,
+    seatMode: 1,
     status: "等待中",
     full: false,
     hasPassword: null,
@@ -265,6 +279,7 @@ test("supports inclusive custom player ranges and positive filter directions", (
     seconds: 10,
     currentPlayers: 3,
     maxPlayers: 8,
+    seatMode: 1,
     status: "等待中",
     full: false,
     hasPassword: false,
@@ -318,6 +333,7 @@ test("normalizes player range boundaries and reversed ranges", () => {
   assert.deepEqual(normalizeFilters({}), {
     playerMin: 1,
     playerMax: 8,
+    seatMode: "random",
     password: "any",
     chat: "any",
     items: "any",
@@ -325,6 +341,7 @@ test("normalizes player range boundaries and reversed ranges", () => {
   assert.deepEqual(normalizeFilters({ playerMin: -3, playerMax: 20 }), {
     playerMin: 1,
     playerMax: 8,
+    seatMode: "random",
     password: "any",
     chat: "any",
     items: "any",
@@ -340,6 +357,7 @@ test("normalizes player range boundaries and reversed ranges", () => {
   assert.deepEqual(normalizeFilters({ playerMin: "", playerMax: " " }), {
     playerMin: 1,
     playerMax: 8,
+    seatMode: "random",
     password: "any",
     chat: "any",
     items: "any",
@@ -349,6 +367,7 @@ test("normalizes player range boundaries and reversed ranges", () => {
     tableId: "9200",
     seconds: 10,
     maxPlayers: 8,
+    seatMode: 1,
     status: "等待中",
     hasPassword: false,
     forbidChat: false,
@@ -363,4 +382,58 @@ test("normalizes player range boundaries and reversed ranges", () => {
   assert.equal(matchesDefaultRange(8), true);
   assert.equal(matchesDefaultRange(0), false);
   assert.equal(matchesDefaultRange(9), false);
+});
+
+test("defaults the seat mode filter to random and accepts only known modes", () => {
+  assert.equal(normalizeFilters({}).seatMode, "random");
+  for (const value of ["random", "fixed", "team", "any"]) {
+    assert.equal(normalizeFilters({ seatMode: value }).seatMode, value);
+  }
+  for (const value of ["", null, "3", "banned"]) {
+    assert.equal(normalizeFilters({ seatMode: value }).seatMode, "random");
+  }
+  assert.equal(hasActiveExtraFilters({}), false);
+  assert.equal(hasActiveExtraFilters({ seatMode: "random" }), false);
+  assert.equal(hasActiveExtraFilters({ seatMode: "fixed" }), true);
+  assert.equal(hasActiveExtraFilters({ seatMode: "team" }), true);
+  assert.equal(hasActiveExtraFilters({ seatMode: "any" }), true);
+});
+
+test("filters rooms by random, fixed and team seat modes", () => {
+  const base = {
+    tableId: "9300",
+    name: "身份标准",
+    seconds: 10,
+    currentPlayers: 4,
+    maxPlayers: 8,
+    status: "等待中",
+    full: false,
+    hasPassword: false,
+    forbidChat: false,
+    banItem: false,
+  };
+  const matchesSeatMode = (roomSeatMode, filters) =>
+    matchesFilters(
+      { ...base, seatMode: roomSeatMode },
+      { thresholdSeconds: 15, filters },
+    );
+
+  assert.equal(matchesSeatMode(1, {}), true);
+  assert.equal(matchesSeatMode(2, {}), false);
+  assert.equal(matchesSeatMode(3, {}), false);
+  assert.equal(matchesSeatMode(null, {}), false);
+
+  assert.equal(matchesSeatMode(1, { seatMode: "random" }), true);
+  assert.equal(matchesSeatMode(2, { seatMode: "random" }), false);
+  assert.equal(matchesSeatMode(3, { seatMode: "fixed" }), false);
+  assert.equal(matchesSeatMode(2, { seatMode: "fixed" }), true);
+  assert.equal(matchesSeatMode(1, { seatMode: "fixed" }), false);
+  assert.equal(matchesSeatMode(4, { seatMode: "fixed" }), false);
+  assert.equal(matchesSeatMode(3, { seatMode: "team" }), true);
+  assert.equal(matchesSeatMode(2, { seatMode: "team" }), false);
+  assert.equal(matchesSeatMode(1, { seatMode: "team" }), false);
+  assert.equal(matchesSeatMode(4, { seatMode: "team" }), false);
+  for (const roomSeatMode of [1, 2, 3, 4, null]) {
+    assert.equal(matchesSeatMode(roomSeatMode, { seatMode: "any" }), true);
+  }
 });

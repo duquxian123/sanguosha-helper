@@ -75,6 +75,7 @@ function createTwoWorldHarness({ loadMainRuntime = true, includeLobbyData = true
         TableNowPlayer: 8,
         TableMaxPlayer: 8,
         TableNowStats: 1,
+        RandSeat: 1,
       },
     ],
     Ged: { on() {}, off() {} },

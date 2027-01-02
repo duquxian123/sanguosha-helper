@@ -67,6 +67,7 @@ function createHarness({
         TableNowPlayer: 8,
         TableMaxPlayer: 8,
         TableNowStats: 1,
+        RandSeat: 1,
       },
       {
         TableID: 63832,
@@ -75,6 +76,7 @@ function createHarness({
         TableNowPlayer: 5,
         TableMaxPlayer: 8,
         TableNowStats: 1,
+        RandSeat: 1,
       },
     ],
     Ged: {
